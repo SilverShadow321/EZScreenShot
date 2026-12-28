@@ -11,7 +11,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.Dispatchers
@@ -41,16 +40,14 @@ internal fun CaptureViewerActions(
                 Button(onClick = onShare, enabled = item != null,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     modifier = Modifier.weight(1f).height(actionHeight)) {
-                    Text(stringResource(R.string.viewer_share), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center,
-                        maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    ViewerActionText(stringResource(R.string.viewer_share))
                 }
                 OutlinedButton(onClick = onDelete, enabled = item != null,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
                     modifier = Modifier.weight(1f).height(actionHeight)) {
-                    Text(stringResource(R.string.action_delete), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center,
-                        maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    ViewerActionText(stringResource(R.string.action_delete))
                 }
             }
         }
@@ -79,14 +76,12 @@ internal fun CaptureItemActions(item: CaptureStore.Item, onChanged: (String) -> 
             OutlinedButton(onClick = { failed = false; rename = true }, enabled = !working,
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 modifier = Modifier.fillMaxWidth().height(actionHeight)) {
-                Text(stringResource(R.string.rename_capture), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis)
+                ViewerActionText(stringResource(R.string.rename_capture))
             }
             if (!isPublic) OutlinedButton(onClick = { failed = false; export = true }, enabled = !working,
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 modifier = Modifier.fillMaxWidth().height(actionHeight)) {
-                Text(stringResource(R.string.export_gallery), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis)
+                ViewerActionText(stringResource(R.string.export_gallery))
             }
         }
     }

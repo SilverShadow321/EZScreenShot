@@ -54,6 +54,9 @@ class GalleryPresentationTest {
         assertTrue(actions.contains("coerceAtLeast(52.dp)"))
         assertEquals(4, Regex("height\\(actionHeight\\)").findAll(actions).count())
         assertEquals(2, Regex("fillMaxWidth\\(\\)\\.height\\(actionHeight\\)").findAll(actions).count())
+        val labels = File(source, "ViewerActionText.kt").readText()
+        assertTrue(labels.contains("softWrap = false"))
+        assertTrue(labels.contains("ActionLabelLayout.wrap(label, width)"))
     }
 
     @Test fun bothTimerControlsUseTheSameTenSecondLimit() {
