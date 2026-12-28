@@ -25,7 +25,7 @@ class SettingsContentTest {
         val keys = listOf("capture_method", "settings_setup", "timer_title", "floating_appearance",
             "method_title", "settings_captures", "settings_recording", "settings_privacy",
             "settings_appearance", "settings_usage_guide", "settings_about", "active_recording",
-            "about_compatibility", "about_diagnostics", "about_licensing", "about_responsible_title")
+            "about_compatibility", "about_licensing", "about_responsible_title")
         val headings = keys.map { values.getValue(it) }
         assertEquals(keys.size, headings.distinct().size)
         assertTrue(headings.all { it.length in 5..24 })
@@ -62,7 +62,8 @@ class SettingsContentTest {
         assertFalse(source.contains("UpdateCard("))
         assertFalse(source.contains("UpdatesSection("))
         assertFalse(File("src/main/java/com/silvershadow/ezscreenshot/UpdateChecker.kt").exists())
-        assertTrue(source.contains("R.string.diagnostics_tools"))
+        assertFalse(source.contains("R.string.diagnostics_tools"))
+        assertFalse(File("src/main/java/com/silvershadow/ezscreenshot/ReportScreen.kt").exists())
     }
 
     @Test fun setupIsANormalSectionWithNoCollapseState() {

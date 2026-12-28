@@ -24,8 +24,8 @@ android {
         applicationId = "com.silvershadow.ezscreenshot"
         minSdk = 31
         targetSdk = 36
-        versionCode = 6
-        versionName = "0.1.2"
+        versionCode = 7
+        versionName = "0.2.0"
         testInstrumentationRunner = "com.silvershadow.ezscreenshot.PrivateStorageInstrumentation"
         // Conscrypt also ships 32-bit x86, which no phone uses.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
@@ -94,6 +94,8 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
+    implementation("androidx.paging:paging-runtime-ktx:3.3.2")
+    implementation("androidx.paging:paging-compose:3.3.2")
     implementation("androidx.activity:activity-compose:1.8.2")
     implementation(platform("androidx.compose:compose-bom:2024.10.00"))
     implementation("androidx.compose.ui:ui")

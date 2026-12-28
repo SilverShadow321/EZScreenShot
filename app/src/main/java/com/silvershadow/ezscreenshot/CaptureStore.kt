@@ -29,6 +29,7 @@ object CaptureStore {
     enum class Mode { Gallery, App }
 
     /** [durationMs] is set for videos only, and can still be null for one the gallery has not read yet. */
+    @androidx.compose.runtime.Immutable
     data class Item(
         val uri: Uri,
         val name: String,
@@ -187,6 +188,16 @@ object CaptureStore {
             false
         }
     }.getOrNull()
+
+    /** Cheap metadata-only index entry; never opens a video decoder to build the gallery list. */
+    internal fun indexedPrivateItem(context: Context, file: File): Item? {
+        if (!file.isFile || file.length() == 0L) return null
+        val video = file.name.endsWith(VIDEO_SUFFIX)
+        if (!video && !file.name.endsWith(".png")) return null
+        if (video && hasIndex(file) != true) return null
+        return Item(FileProvider.getUriForFile(context, context.packageName + AUTHORITY_SUFFIX, file),
+            file.name, file.lastModified(), video)
+    }
 
     private fun newGalleryVideo(context: Context, name: String): PendingVideo {
         val values = ContentValues().apply {
@@ -373,11 +384,13 @@ object CaptureStore {
     }
 
     fun delete(context: Context, uri: Uri): Boolean = runCatching {
-        if (uri.authority == MediaStore.AUTHORITY) {
+        val deleted = if (uri.authority == MediaStore.AUTHORITY) {
             context.contentResolver.delete(uri, null, null) > 0
         } else {
             privateFile(context, uri)?.delete() == true
         }
+        if (deleted) GalleryThumbnails.invalidate(context, uri)
+        deleted
     }.getOrDefault(false)
 
     fun isGallery(uri: Uri): Boolean = uri.authority == MediaStore.AUTHORITY

@@ -21,7 +21,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** User-started overlay. No pixels are sampled until the user requests a capture. */
-class FloatingCaptureService : Service() {
+class FloatingCaptureService : LocalizedService() {
     private val connectScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private class OverlayButton(context: Context) : ImageButton(context) {
         override fun performClick(): Boolean = super.performClick()

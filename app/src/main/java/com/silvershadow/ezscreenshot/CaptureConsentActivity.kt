@@ -12,7 +12,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 
 /** Only the system consent UI grants a session. Tokens are not persisted or reused. */
-class CaptureConsentActivity : ComponentActivity() {
+class CaptureConsentActivity : LocalizedActivity() {
     private val approve = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK && result.data != null && HelperAccess.method == HelperAccess.Method.Standard) {
             runCatching {

@@ -40,7 +40,10 @@ internal fun CaptureItemActions(item: CaptureStore.Item, onChanged: (String) -> 
                 OutlinedTextField(value = name, onValueChange = { name = it.take(200); failed = false }, singleLine = true,
                     enabled = !working, isError = failed || CaptureNames.filename(name, item.isVideo) == null,
                     label = { Text(stringResource(R.string.capture_name)) })
-                Text(stringResource(R.string.rename_hint, if (item.isVideo) ".mp4" else ".png"), style = MaterialTheme.typography.bodySmall)
+                val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+                val extension = androidx.core.text.BidiFormatter.getInstance(rtl).unicodeWrap(
+                    if (item.isVideo) ".mp4" else ".png", androidx.core.text.TextDirectionHeuristicsCompat.LTR)
+                Text(stringResource(R.string.rename_hint, extension), style = MaterialTheme.typography.bodySmall)
                 if (failed) Text(stringResource(R.string.rename_failed), color = MaterialTheme.colorScheme.error)
             }
         },

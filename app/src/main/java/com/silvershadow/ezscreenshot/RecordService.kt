@@ -34,7 +34,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
 /** Foreground service that runs one recording: countdown, helper, progress and the saved file. */
-class RecordService : Service() {
+class RecordService : LocalizedService() {
 
     /** What [RecorderService.status] reported. */
     private data class Status(

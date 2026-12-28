@@ -12,7 +12,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collectLatest
 
 /** Keeps a user-requested countdown alive after switching apps; Stop never schedules a capture. */
-class CaptureTimerService : Service() {
+class CaptureTimerService : LocalizedService() {
     private val screenOff = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) { SnapClient.cancelSnapLater() }
     }

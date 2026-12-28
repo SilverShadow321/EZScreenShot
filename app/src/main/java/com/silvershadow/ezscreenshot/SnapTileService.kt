@@ -6,7 +6,7 @@ import android.os.Build
 import android.service.quicksettings.TileService
 
 /** Quick Settings tile: opens an invisible activity (which collapses the shade) that takes the screenshot. */
-class SnapTileService : TileService() {
+class SnapTileService : LocalizedTileService() {
 
     @android.annotation.SuppressLint("StartActivityAndCollapseDeprecated") // Intent overload is required on Android 12–13; the call is API-guarded.
     override fun onClick() {

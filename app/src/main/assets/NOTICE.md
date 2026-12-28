@@ -21,6 +21,9 @@ preview 3: direct X close control without opening the app;
 app-owned recording-layer exclusion with fail-closed hidden-control fallback;
 0.1.1: streamlined Settings, Auto Capture terminology, removed in-app updater
 and Feedback section, and non-blocking diagnostic log-stop action;
+0.2.0: English/Hebrew/Russian localization and RTL layout, folded Settings
+descriptions, removed diagnostics, indexed/paged lazy Gallery and bounded
+private thumbnail caching;
 separate release/source packaging, tests and update-feed isolation. See source
 and the audit results for the precise tested behavior and limitations.
 
@@ -52,7 +55,7 @@ first, which deletes its app-private captures unless exported beforehand.
   that library. The native LGPL licence is also included in app assets.
 - Conscrypt Android 2.5.3, The Conscrypt Project Authors, Apache-2.0:
   https://github.com/google/conscrypt/tree/2.5.3 .
-- AndroidX / Jetpack Compose / Material 3, The Android Open Source Project,
+- AndroidX / Jetpack Compose / Material 3 / Paging, The Android Open Source Project,
   Apache-2.0: https://android.googlesource.com/platform/frameworks/support/ .
 - Kotlin / kotlinx.coroutines, JetBrains contributors, Apache-2.0:
   https://github.com/JetBrains/kotlin and https://github.com/Kotlin/kotlinx.coroutines .

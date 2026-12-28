@@ -89,6 +89,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -164,7 +165,7 @@ object AppPrivacy {
     }
 }
 
-class MainActivity : ComponentActivity() {
+class MainActivity : LocalizedActivity() {
 
     private var refresh by mutableStateOf(0)
     private var theme by mutableStateOf(ThemeMode.MaterialYou)
@@ -251,6 +252,7 @@ private fun App(refreshKey: Int, theme: ThemeMode, settingsRequest: Int, onTheme
     // Saveable: picking Light/Dark recreates the activity, and we want to stay on Settings.
     var screen by rememberSaveable { mutableStateOf(if (settingsRequest > 0) Screen.Settings else Screen.Home) }
     var handledRequest by rememberSaveable { mutableIntStateOf(settingsRequest) }
+    val savedScreens = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     LaunchedEffect(settingsRequest) {
         // Consume each new external request once; configuration changes restore the current screen.
         if (settingsRequest != handledRequest) {
@@ -260,10 +262,12 @@ private fun App(refreshKey: Int, theme: ThemeMode, settingsRequest: Int, onTheme
         }
     }
     Crossfade(targetState = screen, label = "screen") { s ->
+        savedScreens.SaveableStateProvider(s.name) {
         when (s) {
             Screen.Home -> HomeScreen(refreshKey, onChanged, onSettings = { screen = Screen.Settings }, onGallery = { screen = Screen.Gallery })
             Screen.Gallery -> GalleryScreen(onBack = { screen = Screen.Home })
             Screen.Settings -> SettingsScreen(refreshKey, theme, onTheme, onChanged, onBack = { screen = Screen.Home })
+        }
         }
     }
 }
@@ -277,11 +281,6 @@ private fun HomeScreen(refreshKey: Int, onChanged: () -> Unit, onSettings: () ->
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     var showHelp by remember { mutableStateOf(false) }
-    var showReport by rememberSaveable { mutableStateOf(false) }
-    if (showReport) {
-        ReportScreen(onDismiss = { showReport = false })
-        return
-    }
     @Suppress("UNUSED_EXPRESSION") refreshKey
 
     val status = SnapClient.status()
@@ -340,7 +339,6 @@ private fun HomeScreen(refreshKey: Int, onChanged: () -> Unit, onSettings: () ->
                     CaptureProblemCard(
                         failure = failure,
                         onHowToFix = { showHelp = true },
-                        onReport = { showReport = true },
                         onDismiss = {
                             CaptureStatus.dismiss(context)
                             onChanged()
@@ -386,48 +384,10 @@ private fun HomeScreen(refreshKey: Int, onChanged: () -> Unit, onSettings: () ->
     if (showHelp) HelpDialog(unsupported = unsupported, onDismiss = { showHelp = false })
 }
 
-/** Media observers and thumbnail work exist only while Gallery is open, not on idle Home. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun GalleryScreen(onBack: () -> Unit) {
-    val context = LocalContext.current
-    val captures = rememberCaptureItems(context)
-    val scope = rememberCoroutineScope()
-    val snackbar = remember { SnackbarHostState() }
-    var viewerStart by remember { mutableStateOf<Int?>(null) }
-    var showHelp by remember { mutableStateOf(false) }
-    BackHandler(onBack = onBack)
-    Box(Modifier.fillMaxSize()) {
-        Scaffold(
-            snackbarHost = { SnackbarHost(snackbar) },
-            topBar = {
-                TopAppBar(title = { Text(stringResource(R.string.gallery)) }, navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
-                }, colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background))
-            },
-            containerColor = MaterialTheme.colorScheme.background,
-        ) { padding ->
-            Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-                RecentCaptures(captures = captures, onOpen = { viewerStart = it },
-                    onHelp = { showHelp = true }, onMessage = { message -> scope.launch { snackbar.showSnackbar(message) } })
-                Spacer(Modifier.height(20.dp))
-            }
-        }
-        viewerStart?.let { start ->
-            if (captures.isNotEmpty()) CaptureViewer(captures = captures,
-                initialIndex = start.coerceIn(0, captures.lastIndex), onDismiss = { viewerStart = null },
-                onDeleted = { message -> viewerStart = null; scope.launch { snackbar.showSnackbar(message) } })
-        }
-    }
-    if (showHelp) HelpDialog(unsupported = Build.VERSION.SDK_INT < 34 && HelperAccess.method != HelperAccess.Method.Standard,
-        onDismiss = { showHelp = false })
-}
-
 @Composable
 private fun CaptureProblemCard(
     failure: CaptureStatus.Failure?,
     onHowToFix: () -> Unit,
-    onReport: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val content = MaterialTheme.colorScheme.onErrorContainer
@@ -456,12 +416,6 @@ private fun CaptureProblemCard(
                     onClick = onHowToFix,
                     colors = ButtonDefaults.textButtonColors(contentColor = content),
                 ) { Text(stringResource(R.string.action_how_to_fix)) }
-                if (failure != null) {
-                    TextButton(
-                        onClick = onReport,
-                        colors = ButtonDefaults.textButtonColors(contentColor = content),
-                    ) { Text(stringResource(R.string.action_report)) }
-                }
                 TextButton(
                     onClick = onDismiss,
                     colors = ButtonDefaults.textButtonColors(contentColor = content),
@@ -471,6 +425,7 @@ private fun CaptureProblemCard(
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun WatcherCard(
     status: SnapClient.Status,
@@ -585,7 +540,7 @@ private fun WatcherCard(
             }
         }
 
-        Row(
+        androidx.compose.foundation.layout.FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
         ) {
@@ -710,7 +665,7 @@ internal fun RadioMark(selected: Boolean) {
 }
 
 @Composable
-private fun HelpDialog(unsupported: Boolean, onDismiss: () -> Unit) {
+internal fun HelpDialog(unsupported: Boolean, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.help_title)) },
@@ -746,280 +701,9 @@ private fun HelpContent(unsupported: Boolean, modifier: Modifier = Modifier) {
     }
 }
 
-@Composable
-private fun rememberCaptureItems(context: Context): List<CaptureStore.Item> {
-    var items by remember { mutableStateOf<List<CaptureStore.Item>>(emptyList()) }
-    val scope = rememberCoroutineScope()
-    DisposableEffect(context) {
-        var loading: Job? = null
-        fun refresh() {
-            // Only the newest listing may win; an older, slower one must not overwrite it.
-            loading?.cancel()
-            loading = scope.launch {
-                items = withContext(Dispatchers.IO) { CaptureStore.list(context) }
-            }
-        }
-
-        val galleryObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean) = refresh()
-        }
-        context.contentResolver.registerContentObserver(
-            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-            true,
-            galleryObserver,
-        )
-        context.contentResolver.registerContentObserver(
-            MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-            true,
-            galleryObserver,
-        )
-
-        val capturesDir = File(context.filesDir, "captures").apply { mkdirs() }
-        val fileObserver = object : FileObserver(
-            capturesDir,
-            // CLOSE_WRITE: a recording is only complete once it is closed, long after it was created.
-            FileObserver.CLOSE_WRITE or FileObserver.DELETE or
-                FileObserver.MOVED_FROM or FileObserver.MOVED_TO,
-        ) {
-            override fun onEvent(event: Int, path: String?) = refresh()
-        }.also { it.startWatching() }
-
-        refresh()
-        onDispose {
-            context.contentResolver.unregisterContentObserver(galleryObserver)
-            fileObserver.stopWatching()
-        }
-    }
-    return items
-}
-
-@Composable
-private fun RecentCaptures(
-    captures: List<CaptureStore.Item>,
-    onOpen: (Int) -> Unit,
-    onHelp: () -> Unit,
-    onMessage: (String) -> Unit,
-) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var selecting by remember { mutableStateOf(false) }
-    var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var confirmDelete by remember { mutableStateOf(false) }
-    var page by rememberSaveable { mutableIntStateOf(0) }
-    val pageCount = maxOf(1, (captures.size + 5) / 6)
-
-    LaunchedEffect(captures) {
-        val live = captures.map { it.uri.toString() }.toSet()
-        selected = selected.intersect(live)
-        page = page.coerceIn(0, pageCount - 1)
-    }
-
-    // Read through state, not a captured list: the ::saveSelected/::deleteSelected references
-    // handed to the buttons outlive the composition that created them.
-    val currentCaptures by rememberUpdatedState(captures)
-    fun selectedItems() = currentCaptures.filter { selected.contains(it.uri.toString()) }
-    val canSave = selectedItems().any { !CaptureStore.isGallery(it.uri) }
-
-    fun shareSelected() {
-        val uris = selectedItems().map { it.uri }
-        if (uris.isEmpty()) return
-        if (!shareCaptures(context, uris)) scope.launch {
-            onMessage(context.getString(R.string.share_failed))
-        }
-    }
-
-    fun toggle(uri: String) {
-        selected = if (selected.contains(uri)) selected - uri else selected + uri
-    }
-
-    fun saveSelected() {
-        val items = selectedItems().filter { !CaptureStore.isGallery(it.uri) }
-        if (items.isEmpty()) return
-        scope.launch {
-            var moved = 0
-            var videos = 0
-            withContext(Dispatchers.IO) {
-                items.forEach {
-                    if (CaptureStore.exportToGallery(context, it)) {
-                        moved++
-                        if (it.isVideo) videos++
-                    }
-                }
-            }
-            selecting = false
-            selected = emptySet()
-            onMessage(
-                context.getString(
-                    when {
-                        moved == 0 -> R.string.move_failed
-                        videos == 0 -> R.string.moved_to_gallery
-                        videos == moved -> R.string.moved_videos_to_gallery
-                        else -> R.string.moved_mixed_to_gallery
-                    },
-                    moved,
-                ),
-            )
-        }
-    }
-
-    fun deleteSelected() {
-        val items = selectedItems()
-        if (items.isEmpty()) return
-        scope.launch {
-            var deleted = 0
-            withContext(Dispatchers.IO) {
-                items.forEach { if (CaptureStore.delete(context, it.uri)) deleted++ }
-            }
-            confirmDelete = false
-            selecting = false
-            selected = emptySet()
-            onMessage(
-                if (deleted > 0) {
-                    context.getString(R.string.deleted_captures, deleted)
-                } else {
-                    context.getString(R.string.screenshot_delete_failed)
-                },
-            )
-        }
-    }
-
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(R.string.your_captures, captures.size),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            if (selecting) {
-                Text(
-                    stringResource(R.string.selected_count, selected.size),
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                TextButton(onClick = { selecting = false; selected = emptySet() }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            } else {
-                if (captures.isNotEmpty()) {
-                    TextButton(onClick = { selecting = true }) {
-                        Text(stringResource(R.string.select))
-                    }
-                }
-            }
-        }
-
-        if (selecting) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(
-                    onClick = ::shareSelected,
-                    enabled = selected.isNotEmpty(),
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                ) { Text(stringResource(R.string.action_share)) }
-                OutlinedButton(
-                    onClick = { confirmDelete = true },
-                    enabled = selected.isNotEmpty(),
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                ) { Text(stringResource(R.string.delete_selected)) }
-            }
-            FilledTonalButton(onClick = ::saveSelected, enabled = canSave,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.save_to_gallery))
-            }
-            if (selected.isNotEmpty() && !canSave) {
-                Text(stringResource(R.string.export_already_public), fontSize = 14.sp, lineHeight = 20.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-
-        if (captures.isEmpty()) {
-            Card(
-                Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                shape = RoundedCornerShape(20.dp),
-            ) {
-                Column(
-                    Modifier.fillMaxWidth().padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        stringResource(R.string.no_captures_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        stringResource(R.string.no_captures_body),
-                        fontSize = 14.sp,
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    TextButton(onClick = onHelp) { Text(stringResource(R.string.settings_how_it_works)) }
-                }
-            }
-        } else {
-            val safePage = page.coerceIn(0, pageCount - 1)
-            if (pageCount > 1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { page = safePage - 1 }, enabled = safePage > 0) { Text(stringResource(R.string.gallery_previous)) }
-                Text(stringResource(R.string.gallery_page, safePage + 1, pageCount), fontSize = 14.sp)
-                TextButton(onClick = { page = safePage + 1 }, enabled = safePage + 1 < pageCount) { Text(stringResource(R.string.gallery_next)) }
-            }
-            val shown = captures.drop(safePage * 6).take(6)
-            shown.chunked(2).forEach { row ->
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    row.forEach { item ->
-                        val id = item.uri.toString()
-                        CaptureCard(
-                            item = item,
-                            modifier = Modifier.weight(1f),
-                            selecting = selecting,
-                            selected = selected.contains(id),
-                            onClick = {
-                                if (selecting) toggle(id) else onOpen(safePage * 6 + shown.indexOf(item))
-                            },
-                            onLongClick = {
-                                if (!selecting) {
-                                    selecting = true
-                                    selected = setOf(id)
-                                }
-                            },
-                        )
-                    }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
-                }
-            }
-        }
-    }
-
-    if (confirmDelete) {
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.delete_selected_title, selected.size)) },
-            text = { Text(stringResource(R.string.delete_selected_body)) },
-            confirmButton = {
-                TextButton(onClick = ::deleteSelected) {
-                    Text(
-                        stringResource(R.string.delete_selected),
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmDelete = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            },
-        )
-    }
-}
-
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun CaptureCard(
+internal fun CaptureCard(
     item: CaptureStore.Item,
     modifier: Modifier,
     selecting: Boolean,
@@ -1028,10 +712,10 @@ private fun CaptureCard(
     onLongClick: () -> Unit,
 ) {
     val context = LocalContext.current
-    var thumb by remember(item.uri) { mutableStateOf<Bitmap?>(null) }
+    var thumb by remember(item.uri, item.name, item.date) { mutableStateOf<Bitmap?>(null) }
     var loaded by remember(item.uri) { mutableStateOf(false) }
-    LaunchedEffect(item.uri) {
-        thumb = withContext(Dispatchers.IO) { CaptureStore.thumbnail(context, item.uri, 700, 1000) }
+    LaunchedEffect(item.uri, item.name, item.date) {
+        thumb = GalleryThumbnails.load(context, item, 320, 426)
         loaded = true
     }
     val time = captureTime(item.date)
@@ -1068,22 +752,22 @@ private fun CaptureCard(
                             bitmap = bitmap.asImageBitmap(),
                             contentDescription = "$description, $storageLabel",
                             contentScale = ContentScale.Crop,
-                            // The default filter makes shrunken screenshots look jagged.
-                            filterQuality = FilterQuality.High,
+                            // Thumbnails are already target-sized; avoid cubic filtering during flings.
+                            filterQuality = FilterQuality.Low,
                             modifier = Modifier.fillMaxSize(),
                         )
-                    } else if (!item.isVideo || !loaded) {
+                    } else if (!loaded) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                         }
                     } else {
-                        Box(Modifier.fillMaxSize().semantics { contentDescription = "$description, $storageLabel" })
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(stringResource(R.string.gallery_thumbnail_failed), Modifier.padding(12.dp)) }
                     }
-                    Surface(Modifier.align(Alignment.TopStart).padding(8.dp),
+                    Surface(Modifier.align(Alignment.TopStart).padding(8.dp).widthIn(max = if (selecting) 100.dp else 160.dp),
                         color = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface,
                         shape = RoundedCornerShape(8.dp)) {
                         Text(storageLabel, Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                     if (item.isVideo) {
                         // The description above already says it is a video and how long it is.
@@ -1139,16 +823,17 @@ private fun CaptureCard(
 }
 
 @Composable
-private fun CaptureViewer(
-    captures: List<CaptureStore.Item>,
+internal fun CaptureViewer(
+    captures: androidx.paging.compose.LazyPagingItems<CaptureStore.Item>,
     initialIndex: Int,
     onDismiss: () -> Unit,
     onDeleted: (String) -> Unit,
 ) {
     val context = LocalContext.current
-    val pager = rememberPagerState(initialPage = initialIndex, pageCount = { captures.size })
+    val pager = rememberPagerState(initialPage = initialIndex, pageCount = { captures.itemCount })
     var confirm by remember { mutableStateOf(false) }
-    val current = captures.getOrNull(pager.currentPage)
+    val current = if (pager.currentPage < captures.itemCount) captures[pager.currentPage] else null
+    val viewerScope = rememberCoroutineScope()
     val video = current?.isVideo == true
     val location = stringResource(
         when {
@@ -1192,7 +877,7 @@ private fun CaptureViewer(
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        current?.let { stringResource(R.string.viewer_metadata, relativeTime(it.date), location) } ?: "",
+                        current?.let { stringResource(R.string.viewer_metadata, relativeTime(context, it.date), location) } ?: "",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -1200,7 +885,7 @@ private fun CaptureViewer(
                     )
                 }
                 Text(
-                    stringResource(R.string.viewer_page, pager.currentPage + 1, captures.size),
+                    stringResource(R.string.viewer_page, pager.currentPage + 1, captures.itemCount),
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1210,9 +895,9 @@ private fun CaptureViewer(
                 state = pager,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 // Keeps the same capture on screen when a new one is added in front of it.
-                key = { captures.getOrNull(it)?.uri?.toString() ?: it },
+                key = { captures.peek(it)?.uri?.toString() ?: it },
             ) { page ->
-                val item = captures[page]
+                val item = captures[page] ?: return@HorizontalPager
                 if (item.isVideo) {
                     // Only the settled page gets a player, so paging away releases it.
                     VideoCapture(item, active = pager.settledPage == page, secure = !allowOwnScreenshots)
@@ -1251,10 +936,12 @@ private fun CaptureViewer(
                 TextButton(
                     onClick = {
                         confirm = false
-                        val item = captures.getOrNull(pager.currentPage)
+                        val item = current
                         if (item != null) {
-                            val deleted = CaptureStore.delete(context, item.uri)
-                            onDeleted(if (deleted) deletedMessage else deleteFailedMessage)
+                            viewerScope.launch {
+                                val deleted = withContext(Dispatchers.IO) { CaptureStore.delete(context, item.uri) }
+                                onDeleted(if (deleted) deletedMessage else deleteFailedMessage)
+                            }
                         }
                     },
                 ) {
@@ -1277,11 +964,13 @@ private fun CaptureViewer(
 private fun ZoomableCapture(item: CaptureStore.Item) {
     val context = LocalContext.current
     var bitmap by remember(item.uri) { mutableStateOf<Bitmap?>(null) }
+    var loaded by remember(item.uri) { mutableStateOf(false) }
     var scale by remember(item.uri) { mutableStateOf(1f) }
     var offset by remember(item.uri) { mutableStateOf(Offset.Zero) }
     var zoomed by remember(item.uri) { mutableStateOf(false) }
     LaunchedEffect(item.uri) {
         bitmap = withContext(Dispatchers.IO) { CaptureStore.fullImage(context, item.uri) }
+        loaded = true
     }
     Box(
         Modifier.fillMaxSize().background(Color.Black),
@@ -1301,7 +990,7 @@ private fun ZoomableCapture(item: CaptureStore.Item) {
             }
             androidx.compose.foundation.Image(
                 bitmap = image.asImageBitmap(),
-                contentDescription = stringResource(R.string.capture_content_description, relativeTime(item.date)),
+                contentDescription = stringResource(R.string.capture_content_description, relativeTime(context, item.date)),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxSize()
@@ -1322,6 +1011,8 @@ private fun ZoomableCapture(item: CaptureStore.Item) {
                         translationY = offset.y
                     },
             )
+        } else if (loaded) {
+            Text(stringResource(R.string.gallery_thumbnail_failed), color = Color.White, modifier = Modifier.padding(24.dp))
         } else {
             CircularProgressIndicator(color = Color.White)
         }
@@ -1485,21 +1176,21 @@ private fun VideoCapture(item: CaptureStore.Item, active: Boolean, secure: Boole
 private fun captureTime(time: Long): String {
     if (time <= 0) return ""
     val context = LocalContext.current
+    val locales = androidx.compose.ui.platform.LocalConfiguration.current.locales.toLanguageTags()
+    return remember(time, context, locales) {
     val clock = DateUtils.formatDateTime(context, time, DateUtils.FORMAT_SHOW_TIME)
-    if (DateUtils.isToday(time)) return stringResource(R.string.capture_today, clock)
-    return DateUtils.formatDateTime(
+    if (DateUtils.isToday(time)) context.getString(R.string.capture_today, clock) else DateUtils.formatDateTime(
         context,
         time,
         DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_SHOW_TIME,
     )
+    }
 }
 
-private fun relativeTime(time: Long): String =
-    if (time <= 0) "" else DateUtils.getRelativeTimeSpanString(
-        time,
-        System.currentTimeMillis(),
-        DateUtils.MINUTE_IN_MILLIS,
-    ).toString()
+private fun relativeTime(context: Context, time: Long): String =
+    if (time <= 0) "" else java.text.DateFormat.getDateTimeInstance(
+        java.text.DateFormat.SHORT, java.text.DateFormat.SHORT, context.resources.configuration.locales[0],
+    ).format(java.util.Date(time))
 
 private fun shareCapture(context: Context, uri: Uri) {
     if (!shareCaptures(context, listOf(uri))) {
@@ -1507,7 +1198,7 @@ private fun shareCapture(context: Context, uri: Uri) {
     }
 }
 
-private fun shareCaptures(context: Context, uris: List<Uri>): Boolean = runCatching {
+internal fun shareCaptures(context: Context, uris: List<Uri>): Boolean = runCatching {
     context.startActivity(Intent.createChooser(CaptureSharing.intent(uris), null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     true
 }.getOrDefault(false)
@@ -1562,7 +1253,7 @@ private fun SetupRow(number: Int, step: SetupStep, highlighted: Boolean) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(step.title, fontWeight = if (step.done) FontWeight.Normal else FontWeight.SemiBold)
             if (!step.done) {
-                Text(step.detail, fontSize = 14.sp)
+                DescriptionExpander { Text(step.detail, fontSize = 14.sp) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
                     step.actions.forEachIndexed { i, (label, action) ->
                         if (i == 0 && highlighted) {
@@ -1585,7 +1276,6 @@ private fun SetupRow(number: Int, step: SetupStep, highlighted: Boolean) {
 @Composable
 private fun SettingsScreen(refreshKey: Int, theme: ThemeMode, onTheme: (ThemeMode) -> Unit, onChanged: () -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
-    var showReport by rememberSaveable { mutableStateOf(false) }
     var storageMode by remember { mutableStateOf(CaptureStore.mode(context)) }
     var allowScreenshots by remember { mutableStateOf(AppPrivacy.allowsOwnScreenshots(context)) }
     fun setAllowScreenshots(allow: Boolean) {
@@ -1595,10 +1285,6 @@ private fun SettingsScreen(refreshKey: Int, theme: ThemeMode, onTheme: (ThemeMod
     }
     @Suppress("UNUSED_EXPRESSION") refreshKey
     val scroll = rememberScrollState()
-    if (showReport) {
-        ReportScreen(onDismiss = { showReport = false })
-        return
-    }
     BackHandler(onBack = onBack)
     // Read here, not inside the section, so that the buttons follow when the helper starts or stops.
     val ownRunning = HelperAccess.running()
@@ -1662,7 +1348,7 @@ private fun SettingsScreen(refreshKey: Int, theme: ThemeMode, onTheme: (ThemeMod
 
             if (HelperAccess.method != HelperAccess.Method.Standard) SettingsSection(stringResource(R.string.method_title)) {
                 Text(stringResource(if (HelperAccess.method == HelperAccess.Method.Shizuku) R.string.method_shizuku else R.string.method_own), fontWeight = FontWeight.Medium)
-                Text(stringResource(if (HelperAccess.method == HelperAccess.Method.Shizuku) R.string.method_shizuku_detail else R.string.method_own_detail))
+                DescriptionExpander { Text(stringResource(if (HelperAccess.method == HelperAccess.Method.Shizuku) R.string.method_shizuku_detail else R.string.method_own_detail)) }
                 if (ownRunning) {
                     OutlinedButton(onClick = { stopping = true }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(if (HelperAccess.method == HelperAccess.Method.Shizuku) R.string.stop_shizuku else R.string.stop_own))
@@ -1706,18 +1392,15 @@ private fun SettingsScreen(refreshKey: Int, theme: ThemeMode, onTheme: (ThemeMod
                                     },
                                     fontWeight = FontWeight.Medium,
                                 )
-                                Text(
-                                    when (mode) {
-                                        CaptureStore.Mode.Gallery -> stringResource(R.string.storage_gallery_detail)
-                                        CaptureStore.Mode.App -> stringResource(R.string.storage_app_detail)
-                                    },
-                                    fontSize = 13.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
                             }
                         }
                     }
                 }
+            // Storage descriptions are grouped below both choices, never under each radio button.
+            DescriptionExpander {
+                Text(stringResource(R.string.storage_gallery) + ": " + stringResource(R.string.storage_gallery_detail), fontSize = 14.sp)
+                Text(stringResource(R.string.storage_app) + ": " + stringResource(R.string.storage_app_detail), fontSize = 14.sp)
+            }
             }
 
             if (Recorder.supported()) {
@@ -1746,26 +1429,20 @@ private fun SettingsScreen(refreshKey: Int, theme: ThemeMode, onTheme: (ThemeMod
                                 Spacer(Modifier.width(12.dp))
                                 Column {
                                     Text(stringResource(R.string.fps_title, choice), fontWeight = FontWeight.Medium)
-                                    Text(
-                                        stringResource(
-                                            when (choice) {
-                                                15 -> R.string.fps_15_detail
-                                                20 -> R.string.fps_20_detail
-                                                else -> R.string.fps_30_detail
-                                            },
-                                        ),
-                                        fontSize = 13.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
                                 }
                             }
                         }
                     }
+                    DescriptionExpander {
+                        listOf(R.string.fps_15_detail, R.string.fps_20_detail, R.string.fps_30_detail).forEachIndexed { index, detail ->
+                            Text(stringResource(R.string.fps_title, Recorder.FPS_CHOICES[index]) + ": " + stringResource(detail), fontSize = 14.sp)
+                        }
                     Text(
                         stringResource(R.string.recording_note),
-                        fontSize = 13.sp,
+                        fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    }
                 }
             }
 
@@ -1782,11 +1459,6 @@ private fun SettingsScreen(refreshKey: Int, theme: ThemeMode, onTheme: (ThemeMod
                             stringResource(R.string.allow_screenshots_title),
                             fontWeight = FontWeight.Medium,
                         )
-                        Text(
-                            stringResource(R.string.allow_screenshots_detail),
-                            fontSize = 13.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
                     }
                     Spacer(Modifier.width(12.dp))
                     Switch(
@@ -1794,7 +1466,9 @@ private fun SettingsScreen(refreshKey: Int, theme: ThemeMode, onTheme: (ThemeMod
                         onCheckedChange = { setAllowScreenshots(it) },
                     )
                 }
+                DescriptionExpander { Text(stringResource(R.string.allow_screenshots_detail), fontSize = 14.sp, lineHeight = 20.sp) }
             }
+            LanguageSection()
 
             SettingsSection(stringResource(R.string.settings_appearance)) {
                 Column(Modifier.selectableGroup()) {
@@ -1868,22 +1542,17 @@ private fun SettingsScreen(refreshKey: Int, theme: ThemeMode, onTheme: (ThemeMod
             }
 
             SettingsSection(stringResource(R.string.about_compatibility)) {
-                Text(stringResource(R.string.about_android12_note), fontSize = 14.sp, lineHeight = 20.sp)
-            }
-
-            SettingsSection(stringResource(R.string.about_diagnostics)) {
-                Text(stringResource(R.string.about_diagnostics_detail), fontSize = 14.sp, lineHeight = 20.sp)
-                OutlinedButton(onClick = { showReport = true }) { Text(stringResource(R.string.diagnostics_tools)) }
+                DescriptionExpander { Text(stringResource(R.string.about_android12_note), fontSize = 14.sp, lineHeight = 20.sp) }
             }
 
             SettingsSection(stringResource(R.string.about_licensing)) {
-                Text(stringResource(R.string.fork_credit), fontSize = 14.sp, lineHeight = 20.sp)
+                DescriptionExpander { Text(stringResource(R.string.fork_credit), fontSize = 14.sp, lineHeight = 20.sp) }
                 AboutLink(R.string.about_source, R.string.about_source_value, R.string.about_source_url)
                 AboutLink(R.string.about_licence, R.string.about_licence_value, R.string.about_licence_url)
             }
 
             SettingsSection(stringResource(R.string.about_responsible_title)) {
-                Text(stringResource(R.string.about_responsible_text), fontSize = 14.sp, lineHeight = 20.sp)
+                DescriptionExpander { Text(stringResource(R.string.about_responsible_text), fontSize = 14.sp, lineHeight = 20.sp) }
             }
 
             Spacer(Modifier.height(20.dp))

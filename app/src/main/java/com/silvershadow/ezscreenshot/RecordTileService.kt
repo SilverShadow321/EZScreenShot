@@ -9,7 +9,7 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 
 /** Quick Settings tile that starts a screen recording, or stops the running one. */
-class RecordTileService : TileService() {
+class RecordTileService : LocalizedTileService() {
 
     override fun onStartListening() {
         listening = this

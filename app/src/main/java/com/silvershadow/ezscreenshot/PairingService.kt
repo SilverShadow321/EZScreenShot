@@ -24,7 +24,7 @@ import kotlinx.coroutines.withContext
  * Asks for the pairing code in a notification, because Android closes its pairing window as soon as the
  * user leaves it. Runs only while pairing, for a few minutes at most.
  */
-class PairingService : Service() {
+class PairingService : LocalizedService() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var ports: AdbPorts? = null

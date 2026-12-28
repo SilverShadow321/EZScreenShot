@@ -93,9 +93,9 @@ private media; selecting only public media shows why no export is needed.
 
 Selected images, videos or mixed selections can be shared through Android's
 share sheet. Only the chosen content URIs receive temporary read grants; media
-is not loaded into an in-memory batch or uploaded automatically. Gallery paging
-keeps six thumbnail cards mounted while making older captures selectable and
-preserving selection across pages.
+is not loaded into an in-memory batch or uploaded automatically. The continuous
+lazy grid uses paged metadata and preserves selection across loaded pages.
+Actions are limited to 100 selected files to keep Android share payloads bounded.
 
 Export creates a
 verified phone-gallery copy and keeps the private original; duplicates and
@@ -108,38 +108,49 @@ invalid/path-like rename targets are rejected, never overwritten.
 - Advanced recording: Android 14+, no audio, 15/20/30 fps, maximum 120 s.
   Stops on screen-off, low memory/storage or capture failure.
 - Auto Capture for supported screenshot shortcuts, Quick Settings tiles, widget,
-  themes and user-controlled local diagnostic reports remain available.
+  themes and language selection remain available.
 
-Captures stay local. No account, analytics or automatic upload. Diagnostics
-are off until enabled; reports are only shared by an explicit user action.
+Captures stay local. No account, analytics or automatic upload. Diagnostics,
+reports and file-log collection are removed. Existing old local logs are left
+untouched rather than deleting owner data silently during an upgrade.
 The app protects its own gallery window by default; this is configurable.
 There is no built-in update checker, background update request or update
-prompt. Install updates through EZ Apps Store. The Feedback section is removed;
-optional local diagnostic tools remain under About EZ ScreenShot.
+prompt. Install updates through EZ Apps Store. Feedback is also removed.
 
-## Planned: large-library Gallery
+## Languages and Settings
 
-This is a future performance upgrade, **not shipped in 0.1.2**. Current six-item
-paging limits thumbnail work, but metadata is still loaded for the full library;
-it is not yet Photos-style continuous scrolling.
+English, Hebrew and Russian cover controls, help, notifications and errors.
+Choose App Language in Settings or Android 13+ per-app languages. Android 12
+uses the app's saved choice. Follow phone falls back to English for unsupported
+languages. Brands, real filenames/paths and license identifiers are untranslated.
+Hebrew uses RTL start/end alignment and mirrored navigation.
 
-- Replace page buttons with a continuous lazy grid using stable capture IDs,
-  optional date grouping and restored scroll position.
-- Page metadata queries and maintain an incremental private-file index. Defer
-  video-duration/thumbnail extraction until needed instead of opening every video.
-- Load target-sized thumbnails asynchronously through bounded RAM and private
-  disk caches, excluded from backup. Cancel off-screen work and limit prefetch.
-- Apply debounced MediaStore/file-observer changes incrementally while Gallery
-  is open, without periodic background scans or full rescans after every action.
-- Preserve ID-based selection through loading, rename, deletion and refresh;
-  handle vanished URIs and show useful loading, empty and retry states.
-- Benchmark synthetic 1,000- and 10,000-item mixed image/video libraries. Measure
-  first display, scroll jank, memory/cache bounds and refresh latency before
-  setting acceptance budgets; emulator results will not imply physical-device
-  battery or performance certification.
+Settings explanations are in initially closed Description expanders; controls
+remain visible. Storage/recording descriptions are grouped below their choices.
+Capture Privacy keeps its short switch label outside the expander.
 
-The design remains entirely local: no Photos integration, cloud account,
-automatic upload or additional broad media access is planned.
+## Large-library Gallery (0.2.0)
+
+- Continuous lazy grid with stable URI identities and restored scroll position.
+  Metadata pages hold 48 items (96 initially, 192 cached maximum), not a Kotlin
+  list of every capture. Grid and viewer share the same paged stream.
+- A persistent index lives in app-private, backup-excluded storage. Initial
+  indexing streams metadata without image decoding/private-video duration reads.
+  Later entry reconciles private filenames and public IDs; metadata deltas use
+  volume generations. Secondary volumes/version resets need fuller metadata
+  reconciliation, still without decoding media.
+- Target-sized visible/prefetched thumbnails use two decoder jobs, 8 MiB RAM
+  and 32 MiB private disk cache. Off-screen jobs are cancelled. Original files
+  are untouched; thumbnails/index are excluded from backup.
+- Debounced row/file notifications update changed entries while Gallery is
+  started. Observers stop in the background; there is no periodic scan service.
+- ID-based selection survives unloaded pages. Empty/loading/error/retry states
+  and failed-preview labels are provided. Rename/export/delete retain their
+  existing ownership, collision and original-retention rules.
+
+This borrows local lazy loading, not Google Photos integration/cloud features.
+No cloud account, uploads, date-group headers or broad media permission is added.
+Scale tests use dedicated emulator fixtures, not physical-device certification.
 
 ## Build
 

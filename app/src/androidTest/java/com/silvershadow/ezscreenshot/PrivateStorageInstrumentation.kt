@@ -26,12 +26,25 @@ import java.util.concurrent.TimeUnit
  */
 class PrivateStorageInstrumentation : Instrumentation() {
     private var videoName: String? = null
+    private var galleryScale: String? = null
+    private var scaleCount = 1000
     override fun onCreate(arguments: Bundle?) {
         super.onCreate(arguments)
         videoName = arguments?.getString("videoName")
+        galleryScale = arguments?.getString("galleryScale")
+        scaleCount = arguments?.getString("count")?.toIntOrNull() ?: 1000
         start()
     }
     override fun onStart() {
+        galleryScale?.let { mode ->
+            try {
+                val result = GalleryScaleCheck.run(targetContext, mode, scaleCount, videoName)
+                finish(Activity.RESULT_OK, Bundle().apply {putString("stream",result)})
+            } catch(e: Throwable) {
+                finish(Activity.RESULT_CANCELED, Bundle().apply {putString("stream","FAIL: ${e.javaClass.simpleName}: ${e.message}")})
+            }
+            return
+        }
         val ctx = targetContext
         val originalMode = CaptureStore.mode(ctx)
         val privateCreated = mutableListOf<Uri>()

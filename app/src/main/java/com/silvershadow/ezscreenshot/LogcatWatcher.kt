@@ -34,7 +34,7 @@ import kotlinx.coroutines.withContext
  * The user's on/off choice is stored, and only the user changes it (app, tile, widget, notification).
  * While it is on, the service waits for Shizuku and resumes by itself whenever Shizuku comes back.
  */
-class LogcatWatcher : Service() {
+class LogcatWatcher : LocalizedService() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var watchJob: Job? = null

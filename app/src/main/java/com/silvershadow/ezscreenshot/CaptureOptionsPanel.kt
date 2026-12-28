@@ -11,6 +11,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -25,6 +27,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,7 +54,7 @@ internal fun CaptureMethodPanel(onChanged: () -> Unit) {
                     Text(stringResource(title))
                 }
             }
-            Text(stringResource(R.string.capture_method_hint), fontSize = 14.sp, lineHeight = 20.sp)
+            DescriptionExpander { Text(stringResource(R.string.capture_method_hint), fontSize = 14.sp, lineHeight = 20.sp) }
         }
     }
 }
@@ -113,7 +116,7 @@ internal fun CaptureOptionsPanel(onChanged: () -> Unit) {
                     stringResource(R.string.timer_seconds_short, record), changed = {
                         record = it; CaptureOptions.setRecordDelay(context, it); onChanged()
                     })
-                Text(stringResource(R.string.timer_hint), fontSize = 14.sp, lineHeight = 20.sp)
+                DescriptionExpander { Text(stringResource(R.string.timer_hint), fontSize = 14.sp, lineHeight = 20.sp) }
             }
         }
         ElevatedCard(Modifier.fillMaxWidth()) {
@@ -136,6 +139,22 @@ internal fun CaptureOptionsPanel(onChanged: () -> Unit) {
 @Composable
 internal fun SettingsHeading(title: String) {
     Text(title, Modifier.semantics { heading() }, fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold)
+}
+
+/** Only explanatory copy folds; changing a setting never requires opening this panel. */
+@Composable
+internal fun DescriptionExpander(body: @Composable () -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val state = stringResource(if (open) R.string.section_open else R.string.section_closed)
+    Column {
+        TextButton(onClick = { open = !open }, modifier = Modifier.fillMaxWidth().semantics {
+            stateDescription = state
+        }) {
+            Text(stringResource(R.string.description_title), Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Start)
+            Icon(if (open) androidx.compose.material.icons.Icons.Filled.KeyboardArrowUp else androidx.compose.material.icons.Icons.Filled.KeyboardArrowDown, null)
+        }
+        if (open) Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { body() }
+    }
 }
 
 /** Classic thin Android track/round thumb with readable value and equal 48dp step targets. */

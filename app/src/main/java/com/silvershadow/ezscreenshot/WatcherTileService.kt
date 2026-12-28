@@ -9,7 +9,7 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 
 /** Quick Settings tile that turns the watcher on or off. */
-class WatcherTileService : TileService() {
+class WatcherTileService : LocalizedTileService() {
 
     override fun onStartListening() = update()
 

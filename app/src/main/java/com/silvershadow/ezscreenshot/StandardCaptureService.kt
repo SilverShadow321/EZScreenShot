@@ -21,7 +21,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /** One consented session, one virtual display. No active image surface or image polling when idle. */
-class StandardCaptureService : Service() {
+class StandardCaptureService : LocalizedService() {
     private var projection: MediaProjection? = null
     private var display: VirtualDisplay? = null
     private var reader: ImageReader? = null

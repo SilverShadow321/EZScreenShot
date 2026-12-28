@@ -50,7 +50,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
 /** Sets up and starts our own helper: Wireless debugging on, pair once, start. */
-class ConnectActivity : ComponentActivity() {
+class ConnectActivity : LocalizedActivity() {
 
     private var refresh by mutableStateOf(0)
     private val changed: () -> Unit = { refresh++ }
