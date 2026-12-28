@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Secure Snap</string>
+    <string name="app_name">EZ ScreenShot</string>
 
     <!-- Home -->
     <string name="status_protected_screens">Protected screens</string>
@@ -37,13 +37,13 @@
     <string name="protected_detail_unsupported">Not available on this Android version</string>
     <string name="capture_failed_title">Last capture failed</string>
     <string name="compat_title">Protected capture is not available</string>
-    <string name="compat_body">Android 12–13 refuse secure layers even to root. Use Android 14+, or an LSPosed/Magisk module that removes FLAG_SECURE.</string>
+    <string name="compat_body">Advanced protected capture and recording require Android 14+ and compatible firmware. Standard screenshots remain available without debugging.</string>
     <string name="action_how_to_fix">How to fix</string>
     <string name="action_dismiss">Dismiss</string>
     <string name="status_waiting">Waiting for Shizuku</string>
     <string name="status_off">Off</string>
     <string name="value_android14_needed">Android 14+ needed</string>
-    <string name="android12_notice">This phone runs Android %1$s. Android 12-13 refuse secure layers even to root; use Android 14+ or an LSPosed/Magisk module that removes FLAG_SECURE.</string>
+    <string name="android12_notice">This phone runs Android %1$s. Use Standard Android mode for normal screenshots. Advanced protected capture and recording require Android 14+ and compatible firmware.</string>
     <string name="action_open_shizuku">Open Shizuku</string>
     <string name="action_allow">Allow</string>
     <string name="finish_setup_one">Finish setup (1 step left)</string>
@@ -51,25 +51,25 @@
     <string name="action_start_watching">Start Watching</string>
     <string name="action_stop_watching">Stop Watching</string>
     <string name="hint_watching_off">You can also turn watching on from the Quick Settings tile or the home-screen widget.</string>
-    <string name="hint_watching_on">Take a screenshot normally. If the app blocks screenshots, Secure Snap captures it automatically.</string>
+    <string name="hint_watching_on">Take a screenshot normally. If the app blocks screenshots, EZ ScreenShot captures it automatically.</string>
     <string name="no_captures_title">No captures yet</string>
-    <string name="no_captures_body">Take a screenshot in a protected app. It will appear here.</string>
+    <string name="no_captures_body">Take a screenshot using your selected capture mode. It will appear here.</string>
     <string name="capture_content_description">Protected capture, %1$s</string>
     <string name="settings">Settings</string>
     <string name="back">Back</string>
 
     <!-- Setup -->
     <string name="setup_install_title">Install Shizuku</string>
-    <string name="setup_install_detail">Secure Snap uses Shizuku to capture protected screens.</string>
+    <string name="setup_install_detail">EZ ScreenShot uses Shizuku to capture protected screens.</string>
     <string name="action_get_shizuku">Get Shizuku</string>
     <string name="setup_start_title">Start Shizuku</string>
     <string name="setup_start_detail">Open Shizuku and start it with Wireless debugging.</string>
-    <string name="setup_allow_title">Allow Secure Snap in Shizuku</string>
-    <string name="setup_allow_detail">Lets Secure Snap ask Shizuku to take the capture.</string>
+    <string name="setup_allow_title">Allow EZ ScreenShot in Shizuku</string>
+    <string name="setup_allow_detail">Lets EZ ScreenShot ask Shizuku to take the capture.</string>
     <string name="setup_boot_title">Start Shizuku on boot</string>
-    <string name="setup_boot_detail">In Shizuku, turn on Start on boot so it comes back after a restart. Secure Snap cannot check this setting, so tap Done once it is on.</string>
+    <string name="setup_boot_detail">In Shizuku, turn on Start on boot so it comes back after a restart. EZ ScreenShot cannot check this setting, so tap Done once it is on.</string>
     <string name="action_done">Done</string>
-    <string name="setup_battery_title">Let Secure Snap run in the background</string>
+    <string name="setup_battery_title">Let EZ ScreenShot run in the background</string>
     <string name="setup_battery_detail">Stops the phone from closing the watcher to save battery.</string>
     <string name="setup_battery_shizuku_title">Let Shizuku run in the background</string>
     <string name="setup_battery_shizuku_detail">In Shizuku\'s app info, open Battery and allow background activity.</string>
@@ -80,31 +80,31 @@
     <!-- Settings -->
     <string name="settings_captures">Save captures to</string>
     <string name="storage_gallery">Gallery</string>
-    <string name="storage_gallery_detail">Pictures/Screenshots, videos in Movies/Secure Snap. Other apps can see them.</string>
-    <string name="storage_app">Secure Snap only</string>
+    <string name="storage_gallery_detail">Pictures/Screenshots, videos in Movies/EZ ScreenShot. Other apps can see them.</string>
+    <string name="storage_app">EZ ScreenShot only</string>
     <string name="storage_app_detail">Hidden from gallery and other apps.</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_privacy">Privacy</string>
-    <string name="allow_screenshots_title">Allow screenshots of Secure Snap</string>
+    <string name="allow_screenshots_title">Allow screenshots of EZ ScreenShot</string>
     <string name="allow_screenshots_detail">When off, this app is hidden from screenshots, recordings and recent apps.</string>
     <string name="settings_how_it_works">How it works</string>
     <string name="settings_triggers">What triggers a capture</string>
     <string name="settings_about">About</string>
     <string name="how_it_works_1">1. Start Shizuku (needs Wireless debugging in Developer options)</string>
-    <string name="how_it_works_2">2. Grant Secure Snap permission in this app</string>
+    <string name="how_it_works_2">2. Grant EZ ScreenShot permission in this app</string>
     <string name="how_it_works_3">3. Turn on watching on the home screen</string>
     <string name="how_it_works_4">4. Use your phone normally, take screenshots with your regular buttons</string>
-    <string name="how_it_works_5">5. When a protected app is detected, Secure Snap captures it automatically</string>
+    <string name="how_it_works_5">5. When a protected app is detected, EZ ScreenShot captures it automatically</string>
     <string name="help_title">How it works</string>
-    <string name="help_step_1">1. Start Shizuku and allow Secure Snap.</string>
+    <string name="help_step_1">1. Start Shizuku and allow EZ ScreenShot.</string>
     <string name="help_step_2">2. Turn on watching.</string>
     <string name="help_step_3">3. Press your normal screenshot buttons in a protected app. The capture lands here.</string>
     <string name="help_close">Got it</string>
     <string name="triggers_detail">The watcher detects your normal screenshot action (power + volume down, three-finger swipe, etc.) and checks if the foreground app blocks screenshots. Only then does it capture.</string>
     <string name="about_more_apps">More apps</string>
-    <string name="about_more_apps_value">Sazen Labs</string>
-    <string name="about_more_apps_url" translatable="false">https://sazen.net/labs/</string>
-    <string name="about_source">Source code and feedback</string>
+    <string name="about_more_apps_value">EZ Apps</string>
+    <string name="about_more_apps_url" translatable="false">https://ezapp.store/</string>
+    <string name="about_source">Original Secure Snap source</string>
     <string name="about_source_value">GitHub</string>
     <string name="about_source_url" translatable="false">https://github.com/sazenlabs/secure-snap</string>
     <string name="about_licence">Licence</string>
@@ -112,12 +112,12 @@
     <string name="about_licence_url" translatable="false">https://github.com/sazenlabs/secure-snap/blob/main/LICENSE</string>
     <string name="about_no_browser">No browser found to open this link</string>
     <string name="about_responsible_title">Use responsibly</string>
-    <string name="about_responsible_text">Secure Snap is for saving your own information, such as your own accounts, tickets and records. Apps block screenshots for a reason, so respect other people\'s privacy, the terms of the apps you use, and the law where you live. You are responsible for what you capture. The app comes with no warranty.</string>
+    <string name="about_responsible_text">EZ ScreenShot is for saving your own information, such as your own accounts, tickets and records. Apps block screenshots for a reason, so respect other people\'s privacy, the terms of the apps you use, and the law where you live. You are responsible for what you capture. The app comes with no warranty.</string>
     <string name="about_version">Version</string>
     <string name="about_min_android">Minimum Android</string>
     <string name="about_min_android_value">12</string>
     <string name="about_supported">Supported</string>
-    <string name="about_android12_note">Android 12-13 refuse secure layers for every non-system uid, including root. Use Android 14+, or an LSPosed/Magisk module that removes FLAG_SECURE.</string>
+    <string name="about_android12_note">Standard screenshots work on Android 12+. Advanced protected capture and recording require Android 14+ and compatible firmware. DRM video is not supported.</string>
 
     <!-- Diagnostic report -->
     <string name="settings_feedback">Feedback</string>
@@ -125,7 +125,7 @@
     <string name="settings_logging_on">Logging is on.</string>
     <string name="action_create_report">Create report</string>
     <string name="action_report">Report</string>
-    <string name="report_title">Secure Snap report</string>
+    <string name="report_title">EZ ScreenShot report</string>
     <string name="report_intro">Pick what went wrong and follow the steps under it. The report never includes your pictures, videos or what was on the screen, and nothing is sent until you send it yourself.</string>
     <string name="report_question">What went wrong?</string>
     <string name="report_problem_black">The picture is black</string>
@@ -158,7 +158,7 @@
     <string name="report_copied">Report copied</string>
     <string name="report_email">Email</string>
     <string name="report_no_email">No email app found. Use Copy or Share instead.</string>
-    <string name="feedback_email" translatable="false">securesnap@sazen.net</string>
+    <string name="feedback_email" translatable="false"></string>
 
     <!-- Theme -->
     <string name="theme_system">Follow phone</string>
@@ -168,15 +168,15 @@
 
     <!-- Capture -->
     <string name="shizuku_not_running">Shizuku is not running. Start it first.</string>
-    <string name="shizuku_permission_missing">Shizuku permission not granted. Open Secure Snap and grant it.</string>
+    <string name="shizuku_permission_missing">Shizuku permission not granted. Open EZ ScreenShot and grant it.</string>
     <string name="saved_to">Saved %1$s to %2$s</string>
     <string name="screenshot_failed">Screenshot failed: %1$s</string>
     <string name="location_gallery">Pictures/Screenshots</string>
-    <string name="location_app">Secure Snap storage</string>
+    <string name="location_app">EZ ScreenShot storage</string>
     <string name="error_create_file">Could not create the image file</string>
     <string name="error_open_file">Could not open the image file</string>
     <string name="error_empty_capture">The capture came back empty</string>
-    <string name="error_secure_refused">The system refused to capture this screen. Android 12-13 allow secure layers only for system apps; use Android 14+ or an LSPosed/Magisk module that removes FLAG_SECURE.</string>
+    <string name="error_secure_refused">The system refused to capture this screen. Advanced protected capture requires Android 14+ and compatible firmware. DRM video is not supported.</string>
     <string name="error_protected_video">This video is protected by the app and can\'t be captured.</string>
     <string name="error_helper_slow">The phone was too busy to take the capture. Try again.</string>
     <string name="error_capture_timeout">The system did not answer the capture request. The screen may be locked or off.</string>
@@ -192,13 +192,13 @@
     <string name="action_delete">Delete</string>
     <string name="screenshot_deleted">Screenshot deleted</string>
     <string name="screenshot_delete_failed">Could not delete the screenshot</string>
-    <string name="watcher_active_title">Secure Snap is watching</string>
+    <string name="watcher_active_title">EZ ScreenShot is watching</string>
     <string name="watcher_active_text">Take a screenshot normally — protected screens are captured automatically</string>
     <string name="watcher_permission_title">Shizuku permission needed</string>
-    <string name="watcher_permission_text">Tap to open Secure Snap and allow it</string>
+    <string name="watcher_permission_text">Tap to open EZ ScreenShot and allow it</string>
     <string name="watcher_waiting_title">Waiting for Shizuku</string>
     <string name="watcher_waiting_text">Tap to open Shizuku. Watching resumes once it is running</string>
-    <string name="watcher_starting_title">Secure Snap is starting</string>
+    <string name="watcher_starting_title">EZ ScreenShot is starting</string>
     <string name="watcher_starting_text">Connecting to Shizuku…</string>
     <string name="action_turn_off">Turn off</string>
 
@@ -214,21 +214,21 @@
     <string name="select">Select</string>
     <string name="selected_count">%1$d selected</string>
     <string name="cancel">Cancel</string>
-    <string name="save_to_gallery">Save to gallery</string>
+    <string name="save_to_gallery">Export to gallery</string>
     <string name="delete_selected">Delete</string>
     <string name="delete_selected_title">Delete %1$d captures?</string>
     <string name="delete_selected_body">This removes the selected captures. It cannot be undone.</string>
-    <string name="moved_to_gallery">Moved %1$d captures to Pictures/Screenshots</string>
-    <string name="move_failed">Could not move the captures to the gallery</string>
+    <string name="moved_to_gallery">Exported %1$d copies to Pictures/Screenshots; private originals kept</string>
+    <string name="move_failed">Could not export the captures to the gallery</string>
     <string name="deleted_captures">Deleted %1$d captures</string>
 
     <!-- Tiles / widget -->
     <string name="widget_description">Turn the screenshot watcher on or off</string>
-    <string name="widget_label">Secure Snap watcher</string>
+    <string name="widget_label">EZ ScreenShot watcher</string>
     <string name="tile_watcher">Snap watcher</string>
     <string name="tile_watching">Watching</string>
     <string name="tile_waiting">Waiting for Shizuku</string>
-    <string name="widget_content_description">Secure Snap watcher: %1$s. Tap to turn %2$s.</string>
+    <string name="widget_content_description">EZ ScreenShot watcher: %1$s. Tap to turn %2$s.</string>
     <string name="widget_turn_on">on</string>
     <string name="widget_turn_off">off</string>
 
@@ -248,7 +248,7 @@
     <string name="fps_20_detail">Good balance</string>
     <string name="fps_30_detail">Smoothest, uses the most memory</string>
     <string name="recording_note">Videos have no sound and stop after 2 minutes. Protected streaming video can\'t be recorded.</string>
-    <string name="location_gallery_video">Movies/Secure Snap</string>
+    <string name="location_gallery_video">Movies/EZ ScreenShot</string>
     <string name="video_content_description">Screen recording, %1$s</string>
     <string name="video_content_description_length">Screen recording, %1$s, length %2$s</string>
     <string name="viewer_title_video">Recording</string>
@@ -259,8 +259,8 @@
     <string name="video_play_failed">Can\'t play this video</string>
     <string name="video_deleted">Video deleted</string>
     <string name="video_delete_failed">Could not delete the video</string>
-    <string name="moved_videos_to_gallery">Moved %1$d videos to Movies/Secure Snap</string>
-    <string name="moved_mixed_to_gallery">Moved %1$d captures. Pictures are in Pictures/Screenshots, videos in Movies/Secure Snap</string>
+    <string name="moved_videos_to_gallery">Exported %1$d video copies to Movies/EZ ScreenShot; private originals kept</string>
+    <string name="moved_mixed_to_gallery">Exported %1$d copies. Pictures: Pictures/Screenshots; videos: Movies/EZ ScreenShot. Private originals kept.</string>
     <string name="error_create_video">Could not create the video file</string>
     <string name="error_unfinished_video">The video was not finished properly</string>
 </resources>

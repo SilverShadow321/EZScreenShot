@@ -6,8 +6,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// Private release key; see _working/release-keystore.properties (gitignored, back it up).
-val releaseKeystoreProperties = rootProject.file("_working/release-keystore.properties")
+// Own fork's private key. A release without this file remains unsigned, never debug-signed.
+val releaseKeystoreProperties = rootProject.file(".private/release-keystore.properties")
 val releaseKeystore = Properties().apply {
     if (releaseKeystoreProperties.exists()) {
         releaseKeystoreProperties.inputStream().use { load(it) }
@@ -15,15 +15,16 @@ val releaseKeystore = Properties().apply {
 }
 
 android {
-    namespace = "com.zeshan.securesnap"
+    namespace = "com.silvershadow.ezscreenshot"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.zeshan.securesnap"
+        applicationId = "com.silvershadow.ezscreenshot"
         minSdk = 31
         targetSdk = 36
-        versionCode = 10
-        versionName = "0.2.0"
+        versionCode = 1
+        versionName = "0.1.0-preview.1"
+        testInstrumentationRunner = "com.silvershadow.ezscreenshot.PrivateStorageInstrumentation"
         // Conscrypt also ships 32-bit x86, which no phone uses.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
@@ -39,7 +40,7 @@ android {
         }
         create("release") {
             if (releaseKeystoreProperties.exists()) {
-                storeFile = file(releaseKeystore.getProperty("storeFile"))
+                storeFile = rootProject.file(releaseKeystore.getProperty("storeFile"))
                 storePassword = releaseKeystore.getProperty("storePassword")
                 keyAlias = releaseKeystore.getProperty("keyAlias")
                 keyPassword = releaseKeystore.getProperty("keyPassword")
@@ -53,7 +54,7 @@ android {
             signingConfig = if (releaseKeystoreProperties.exists()) {
                 signingConfigs.getByName("release")
             } else {
-                signingConfigs.getByName("debug")
+                null
             }
         }
     }
@@ -80,12 +81,16 @@ android {
     applicationVariants.all {
         outputs.all {
             (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
-                "securesnap-${versionName}-${buildType.name}.apk"
+                "EZScreenShot-${versionName}-${buildType.name}.apk"
         }
     }
 }
 
 dependencies {
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
     implementation("androidx.activity:activity-compose:1.8.2")
@@ -94,9 +99,6 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
 
-    val shizuku = "13.1.5"
-    implementation("dev.rikka.shizuku:api:$shizuku")
-    implementation("dev.rikka.shizuku:provider:$shizuku")
 
     // Pairing with Wireless debugging: SPAKE2 for the pairing code, Conscrypt for TLS 1.3 key export.
     implementation("com.github.MuntashirAkon.spake2-java:spake2-android:2.2.1")

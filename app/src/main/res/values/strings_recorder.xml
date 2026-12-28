@@ -27,6 +27,6 @@
     <string name="rec_error_capture">The screen could not be captured, so nothing was recorded.</string>
     <string name="rec_error_helper">The recorder stopped working, so the video could not be saved.</string>
     <string name="rec_error_connect">The recorder could not be started. Check that Shizuku is running and try again.</string>
-    <string name="rec_error_start">Recording could not start. Open Secure Snap and try again.</string>
+    <string name="rec_error_start">Recording could not start. Open EZ ScreenShot and try again.</string>
     <string name="rec_error_other">The recording could not be saved: %1$s</string>
 </resources>

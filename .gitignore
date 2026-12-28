@@ -1,4 +1,7 @@
 # Signing keys (never commit)
+.private/
+artifacts/
+*.log
 _working/release.keystore
 _working/release-keystore.properties
 *.jks

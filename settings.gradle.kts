@@ -15,5 +15,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "securesnap"
+rootProject.name = "EZScreenShot"
 include(":app")
+if (providers.gradleProperty("ezssTestTarget").orNull == "true") include(":testtarget")
