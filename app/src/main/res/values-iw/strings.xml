@@ -293,6 +293,8 @@
     <string name="storage_gallery_detail">תמונות בתיקייה Pictures/Screenshots, וסרטונים בתיקייה Movies/EZ ScreenShot. אפליקציות אחרות יכולות לראות אותם.</string>
     <string name="storage_private_badge">פרטי</string>
     <string name="storage_public_badge">גלריית הטלפון</string>
+    <string name="storage_public_compact">גלריה</string>
+    <string name="storage_private_compact">באפליקציה</string>
     <string name="theme_dark">כהה</string>
     <string name="theme_light">בהירה</string>
     <string name="theme_system">לפי הטלפון</string>
@@ -303,7 +305,7 @@
     <string name="timer_cancel">ביטול צילום מסך</string>
     <string name="timer_capturing">מצלם מסך…</string>
     <string name="timer_channel">ספירה לאחור לצילום מסך</string>
-    <string name="timer_hint">השהיית צילום מסך: בחירת זמן ההמתנה לאחר לחיצה על המצלמה הצפה או על אריח צילום המסך של EZ. ברירת המחדל היא שנייה אחת. הבקרות מוסתרות לפני הצילום וחוזרות אחריו.\n\nהשהיית הקלטה: בחירת זמן ההמתנה לפני תחילת הקלטת וידאו. טיימר זה נפרד מהשהיית צילום המסך; ברירת המחדל היא 3 שניות.\n\nמידע נוסף: שתי ההשהיות ניתנות להגדרה מ־0 עד 60 שניות. אפס מדלג על הספירה לאחור; בקרות הצילום עדיין מוסתרות לזמן קצר. הקלטות מתקדמות מוגבלות ל־2 דקות ללא קול.</string>
+    <string name="timer_hint">השהיית צילום מסך: בחירת זמן ההמתנה לאחר לחיצה על המצלמה הצפה או על אריח צילום המסך של EZ. ברירת המחדל היא שנייה אחת. הבקרות מוסתרות לפני הצילום וחוזרות אחריו.\n\nהשהיית הקלטה: בחירת זמן ההמתנה לפני תחילת הקלטת וידאו. טיימר זה נפרד מהשהיית צילום המסך; ברירת המחדל היא 3 שניות.\n\nמידע נוסף: שתי ההשהיות ניתנות להגדרה מ־0 עד 10 שניות. אפס מדלג על הספירה לאחור; בקרות הצילום עדיין מוסתרות לזמן קצר. הקלטות מתקדמות מוגבלות ל־2 דקות ללא קול.</string>
     <string name="timer_notification">צילום מסך בעוד %1$d שניות</string>
     <string name="timer_recording">הקלטה</string>
     <string name="timer_screenshot">צילום מסך</string>

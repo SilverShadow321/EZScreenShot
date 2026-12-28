@@ -108,11 +108,11 @@ internal fun CaptureOptionsPanel(onChanged: () -> Unit) {
         ElevatedCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SettingsHeading(stringResource(R.string.timer_title))
-                PreferenceSlider(stringResource(R.string.timer_screenshot), shot, 0, 60,
+                PreferenceSlider(stringResource(R.string.timer_screenshot), shot, 0, CaptureOptions.MAX_DELAY,
                     stringResource(R.string.timer_seconds_short, shot), changed = {
                         shot = it; CaptureOptions.setScreenshotDelay(context, it); onChanged()
                     })
-                PreferenceSlider(stringResource(R.string.timer_recording), record, 0, 60,
+                PreferenceSlider(stringResource(R.string.timer_recording), record, 0, CaptureOptions.MAX_DELAY,
                     stringResource(R.string.timer_seconds_short, record), changed = {
                         record = it; CaptureOptions.setRecordDelay(context, it); onChanged()
                     })

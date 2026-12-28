@@ -8,8 +8,9 @@ class CaptureOptionsTest {
         assertEquals(0, CaptureOptions.boundedDelay(Int.MIN_VALUE))
         assertEquals(0, CaptureOptions.boundedDelay(0))
         assertEquals(2, CaptureOptions.boundedDelay(2))
-        assertEquals(60, CaptureOptions.boundedDelay(60))
-        assertEquals(60, CaptureOptions.boundedDelay(Int.MAX_VALUE))
+        assertEquals(10, CaptureOptions.boundedDelay(10))
+        assertEquals(10, CaptureOptions.boundedDelay(60))
+        assertEquals(10, CaptureOptions.boundedDelay(Int.MAX_VALUE))
     }
     @Test fun opacityCannotBecomeInvisibleOrInvalid() {
         assertEquals(.2f, CaptureOptions.safeOpacity(-1f))

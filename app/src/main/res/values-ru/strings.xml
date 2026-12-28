@@ -294,6 +294,8 @@
     <string name="storage_gallery_detail">Изображения — в Pictures/Screenshots, видео — в Movies/EZ ScreenShot. Они доступны другим приложениям.</string>
     <string name="storage_private_badge">Личное</string>
     <string name="storage_public_badge">Галерея телефона</string>
+    <string name="storage_public_compact">Галерея</string>
+    <string name="storage_private_compact">В приложении</string>
     <string name="theme_dark">Тёмная</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_system">Как на телефоне</string>
@@ -304,7 +306,7 @@
     <string name="timer_cancel">Отменить снимок</string>
     <string name="timer_capturing">Съёмка экрана…</string>
     <string name="timer_channel">Отсчёт снимка</string>
-    <string name="timer_hint">Задержка снимка: время ожидания после нажатия плавающей камеры или плитки снимка EZ. По умолчанию — 1 секунда. Кнопки скрываются перед съёмкой и возвращаются после неё.\n\nЗадержка записи: время ожидания перед началом видео. Этот таймер не зависит от задержки снимка; по умолчанию — 3 секунды.\n\nДополнительно: обе задержки настраиваются от 0 до 60 секунд. Ноль пропускает отсчёт; кнопки снимка всё равно ненадолго скрываются. Расширенная запись ограничена 2 минутами без звука.</string>
+    <string name="timer_hint">Задержка снимка: время ожидания после нажатия плавающей камеры или плитки снимка EZ. По умолчанию — 1 секунда. Кнопки скрываются перед съёмкой и возвращаются после неё.\n\nЗадержка записи: время ожидания перед началом видео. Этот таймер не зависит от задержки снимка; по умолчанию — 3 секунды.\n\nДополнительно: обе задержки настраиваются от 0 до 10 секунд. Ноль пропускает отсчёт; кнопки снимка всё равно ненадолго скрываются. Расширенная запись ограничена 2 минутами без звука.</string>
     <string name="timer_notification">Снимок через %1$d секунд</string>
     <string name="timer_recording">Запись</string>
     <string name="timer_screenshot">Снимок</string>

@@ -3,6 +3,7 @@ package com.silvershadow.ezscreenshot
 import android.app.Activity
 import android.app.Instrumentation
 import android.content.ContentUris
+import android.content.Context
 import android.content.Intent
 import android.content.ComponentName
 import android.graphics.Bitmap
@@ -130,6 +131,27 @@ class PrivateStorageInstrumentation : Instrumentation() {
         val result = Bundle()
         var code = Activity.RESULT_OK
         try {
+            val timerPrefs = ctx.getSharedPreferences("capture_options", Context.MODE_PRIVATE)
+            val oldShot = if (timerPrefs.contains("screenshot_delay")) timerPrefs.getInt("screenshot_delay", 1) else null
+            val oldRecord = if (timerPrefs.contains("record_delay")) timerPrefs.getInt("record_delay", 3) else null
+            try {
+                timerPrefs.edit().putInt("screenshot_delay", 60).putInt("record_delay", 60).commit()
+                verify(CaptureOptions.screenshotDelay(ctx) == 10, "Legacy screenshot delay not capped")
+                verify(CaptureOptions.recordDelay(ctx) == 10, "Legacy recording delay not capped")
+                CaptureOptions.setScreenshotDelay(ctx, Int.MAX_VALUE)
+                CaptureOptions.setRecordDelay(ctx, Int.MAX_VALUE)
+                verify(CaptureOptions.screenshotDelay(ctx) == 10, "Screenshot setter exceeded ten seconds")
+                verify(CaptureOptions.recordDelay(ctx) == 10, "Recording setter exceeded ten seconds")
+                CaptureOptions.setScreenshotDelay(ctx, -1)
+                CaptureOptions.setRecordDelay(ctx, -1)
+                verify(CaptureOptions.screenshotDelay(ctx) == 0, "Screenshot setter below zero")
+                verify(CaptureOptions.recordDelay(ctx) == 0, "Recording setter below zero")
+            } finally {
+                timerPrefs.edit().apply {
+                    if (oldShot == null) remove("screenshot_delay") else putInt("screenshot_delay", oldShot)
+                    if (oldRecord == null) remove("record_delay") else putInt("record_delay", oldRecord)
+                }.commit()
+            }
             CaptureStore.setMode(ctx, CaptureStore.Mode.App)
             val image = Bitmap.createBitmap(40, 30, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.BLUE) }
             val first = CaptureStore.saveBitmap(ctx, image)

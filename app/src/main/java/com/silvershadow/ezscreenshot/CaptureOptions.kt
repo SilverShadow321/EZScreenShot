@@ -4,7 +4,7 @@ import android.content.Context
 
 /** Only user preferences. No screenshots, credentials or pairing material live here. */
 object CaptureOptions {
-    const val MAX_DELAY = 60
+    const val MAX_DELAY = 10
     const val DEFAULT_SCREENSHOT_DELAY = 1
     fun boundedDelay(value: Int) = value.coerceIn(0, MAX_DELAY)
     private fun prefs(context: Context) = context.getSharedPreferences("capture_options", Context.MODE_PRIVATE)

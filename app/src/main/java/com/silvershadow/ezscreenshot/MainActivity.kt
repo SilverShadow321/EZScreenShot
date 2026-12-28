@@ -78,6 +78,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -86,7 +87,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -763,11 +764,9 @@ internal fun CaptureCard(
                     } else {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(stringResource(R.string.gallery_thumbnail_failed), Modifier.padding(12.dp)) }
                     }
-                    Surface(Modifier.align(Alignment.TopStart).padding(8.dp).widthIn(max = if (selecting) 100.dp else 160.dp),
-                        color = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface,
-                        shape = RoundedCornerShape(8.dp)) {
-                        Text(storageLabel, Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    // Always reserve the selection marker's space: selecting must not reflow the label.
+                    Row(Modifier.fillMaxWidth().padding(start = 6.dp, end = 44.dp, top = 6.dp)) {
+                        StorageBadge(CaptureStore.isGallery(item.uri))
                     }
                     if (item.isVideo) {
                         // The description above already says it is a video and how long it is.
@@ -855,11 +854,15 @@ internal fun CaptureViewer(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = true,
+            decorFitsSystemWindows = false,
             securePolicy = if (allowOwnScreenshots) SecureFlagPolicy.SecureOff else SecureFlagPolicy.SecureOn,
         ),
     ) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        // A Dialog is a separate window. Own its safe area instead of relying on OEM decor fitting.
+        BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
+        // Actions have priority over image height, including landscape and enlarged text.
+        val maximumFooterHeight = (maxHeight - 80.dp).coerceAtLeast(0.dp)
         Column(
             Modifier.fillMaxSize(),
         ) {
@@ -906,25 +909,15 @@ internal fun CaptureViewer(
                 }
             }
 
-            current?.let { CaptureItemActions(it, onDeleted) }
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                FilledTonalButton(
-                    onClick = { current?.let { shareCapture(context, it.uri) } },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                ) { Text(stringResource(R.string.viewer_share)) }
-                OutlinedButton(
-                    onClick = { confirm = true },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                ) { Text(stringResource(R.string.action_delete)) }
-            }
+            CaptureViewerActions(
+                current, onDeleted,
+                onShare = { current?.let { shareCapture(context, it.uri) } },
+                onDelete = { confirm = true },
+                modifier = Modifier.heightIn(max = maximumFooterHeight),
+            )
         }
-    }
+        }
+        }
     }
 
     if (confirm) {

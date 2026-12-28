@@ -48,7 +48,7 @@ Approve display-over-other-apps permission yourself when prompted.
   also ends the consented screen-capture session. Dragging X moves the toolbar,
   like the other normal icons. During recording only the compact Stop remains.
 - Opacity defaults to 50%, adjustable from 20–100%; icon size is configurable.
-- Screenshot and recording countdowns are separately adjustable from 0–60 s.
+- Screenshot and recording countdowns are separately adjustable from 0–10 s. Older saved values above 10 seconds are capped at 10.
   A zero-second screenshot still briefly hides the overlay for composition.
 - Settings use thin native slider tracks, round thumbs and readable +/- icon
   controls. Settings have no duplicate floating-mode toggle. Section cards use
@@ -128,6 +128,17 @@ Hebrew uses RTL start/end alignment and mirrored navigation.
 Settings explanations are in initially closed Description expanders; controls
 remain visible. Storage/recording descriptions are grouped below their choices.
 Capture Privacy keeps its short switch label outside the expander.
+
+## Gallery presentation (0.2.1)
+
+The image/video viewer reserves system-bar and display-cutout safe areas for its
+controls. Rename, Export (private captures), Share and Delete use the same
+font-scaled button height; the image yields space to the actions. Extremely small
+windows can scroll the footer instead of clipping its controls. Storage badges
+are compact single-line pastel pills: green for Phone gallery and red for App
+storage, with the full location available to accessibility services. Selection
+does not change badge width or line count. Both capture delays range from 0 to
+10 seconds, including previously saved larger values.
 
 ## Large-library Gallery (0.2.0)
 
