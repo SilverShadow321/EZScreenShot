@@ -117,6 +117,30 @@ There is no built-in update checker, background update request or update
 prompt. Install updates through EZ Apps Store. The Feedback section is removed;
 optional local diagnostic tools remain under About EZ ScreenShot.
 
+## Planned: large-library Gallery
+
+This is a future performance upgrade, **not shipped in 0.1.2**. Current six-item
+paging limits thumbnail work, but metadata is still loaded for the full library;
+it is not yet Photos-style continuous scrolling.
+
+- Replace page buttons with a continuous lazy grid using stable capture IDs,
+  optional date grouping and restored scroll position.
+- Page metadata queries and maintain an incremental private-file index. Defer
+  video-duration/thumbnail extraction until needed instead of opening every video.
+- Load target-sized thumbnails asynchronously through bounded RAM and private
+  disk caches, excluded from backup. Cancel off-screen work and limit prefetch.
+- Apply debounced MediaStore/file-observer changes incrementally while Gallery
+  is open, without periodic background scans or full rescans after every action.
+- Preserve ID-based selection through loading, rename, deletion and refresh;
+  handle vanished URIs and show useful loading, empty and retry states.
+- Benchmark synthetic 1,000- and 10,000-item mixed image/video libraries. Measure
+  first display, scroll jank, memory/cache bounds and refresh latency before
+  setting acceptance budgets; emulator results will not imply physical-device
+  battery or performance certification.
+
+The design remains entirely local: no Photos integration, cloud account,
+automatic upload or additional broad media access is planned.
+
 ## Build
 
 Requirements: JDK 17+ (verified workflow uses JDK 21), Android SDK/platform 36,
