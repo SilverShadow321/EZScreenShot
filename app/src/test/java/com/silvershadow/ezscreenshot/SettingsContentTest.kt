@@ -56,6 +56,27 @@ class SettingsContentTest {
         assertTrue(content.contains("HelperAccess.text(R.string.help_step_1)"))
     }
 
+    @Test fun homeDescriptionDoesNotHaveADuplicateHowItWorksButton() {
+        val source = File("src/main/java/com/silvershadow/ezscreenshot/MainActivity.kt").readText()
+        val home = source.substringAfter("private fun HomeScreen(").substringBefore("private fun CaptureProblemCard(")
+        assertTrue(home.contains("SettingsSection(stringResource(R.string.description_title))"))
+        assertTrue(home.contains("HelpContent(unsupported)"))
+        assertFalse(source.contains("R.string.settings_how_it_works)"))
+        assertFalse(source.contains("onHelp: () -> Unit"))
+        assertTrue(home.contains("onHowToFix = { showHelp = true }"))
+        // Empty Gallery help and contextual troubleshooting remain useful; only Home was redundant.
+        val gallery = File("src/main/java/com/silvershadow/ezscreenshot/GalleryScreen.kt").readText()
+        assertTrue(gallery.contains("R.string.settings_how_it_works)"))
+    }
+
+    @Test fun languageIsTheFirstSettingsSection() {
+        val source = File("src/main/java/com/silvershadow/ezscreenshot/MainActivity.kt").readText()
+        val settings = source.substringAfter("private fun SettingsScreen(")
+        assertTrue(settings.indexOf("LanguageSection()") < settings.indexOf("R.string.active_recording"))
+        assertTrue(settings.indexOf("LanguageSection()") < settings.indexOf("CaptureMethodPanel(onChanged)"))
+        assertEquals(1, Regex("LanguageSection\\(\\)").findAll(settings).count())
+    }
+
     @Test fun removedUpdaterCannotBeStartedOnResumeOrRenderAnOldPrompt() {
         val source = File("src/main/java/com/silvershadow/ezscreenshot/MainActivity.kt").readText()
         assertFalse(source.contains("Updates.checkIfDue"))

@@ -1,5 +1,6 @@
 package com.silvershadow.ezscreenshot
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
@@ -19,10 +20,13 @@ import androidx.compose.ui.unit.sp
 @Composable
 internal fun StorageBadge(isPublic: Boolean, modifier: Modifier = Modifier) {
     val description = stringResource(if (isPublic) R.string.storage_public_badge else R.string.storage_private_badge)
+    val background = Color(if (isPublic) 0xFFDDEFE3 else 0xFFF6DFDF)
+    val ink = Color(if (isPublic) 0xFF205638 else 0xFF793333)
     Surface(
         modifier = modifier.clearAndSetSemantics { contentDescription = description },
-        color = Color(if (isPublic) 0xFFDDEFE3 else 0xFFF6DFDF),
-        contentColor = Color(if (isPublic) 0xFF205638 else 0xFF793333),
+        color = background,
+        contentColor = ink,
+        border = BorderStroke(1.dp, ink),
         shape = RoundedCornerShape(6.dp),
     ) {
         Text(

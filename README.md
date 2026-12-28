@@ -63,10 +63,10 @@ starts the overlay or Standard session automatically after reboot.
 
 ## Gallery and recording
 
-Home contains the floating Start/Stop control, Auto Capture/access status and How
-it works. The Auto Capture heading stays fixed; its switch communicates the saved
-choice, while the body explains readiness. A **Description** card below it shares
-the same mode-specific instructions as How it works. Auto Capture listens for
+Home contains the floating Start/Stop control and Auto Capture/access status.
+The Auto Capture heading stays fixed; its switch communicates the saved
+choice, while the body explains readiness. A **Description** card below it contains
+the mode-specific instructions, without a duplicate How it works button. Auto Capture listens for
 supported normal screenshot shortcuts; floating-camera and EZ screenshot-tile
 captures work independently of that switch. It does not unlock screenshots
 system-wide or capture on a schedule.
@@ -75,10 +75,17 @@ There are no in-app Capture/Record start buttons. Open **Gallery**
 with the image icon beside Settings; its top-left back arrow returns Home.
 All saved images/videos, selection and viewer actions live there. Media
 observers/thumbnails are not created on Home. Settings section headings share
-one 22sp semibold style with accessibility heading semantics. Permissions & Setup
+one 22sp semibold style with accessibility heading semantics; Language is first.
+Viewer actions form a responsive grid: normally two rows for three or four actions,
+one row on sufficiently wide windows, or full-width rows when enlarged text needs
+more room. Shared button heights come from measured translated text, not a fixed
+Latin-font assumption. System-bar safe areas and a bounded scroll fallback keep
+actions reachable in exceptionally short windows. Compact storage labels retain
+pastel backgrounds with dark green (phone gallery) or dark red (app storage) borders.
+Permissions & Setup
 is always expanded, retaining its completion count and permission actions.
 Capture Mode and Capture Delay explain each subject in separate paragraphs.
-About is organized into app information, Compatibility, Diagnostics, Licensing &
+About is organized into app information, Compatibility, Licensing &
 Credits and Responsible Use cards. Firmware requirements are explicit rather
 than treating an Android version alone as proof of capture compatibility.
 
@@ -129,16 +136,18 @@ Settings explanations are in initially closed Description expanders; controls
 remain visible. Storage/recording descriptions are grouped below their choices.
 Capture Privacy keeps its short switch label outside the expander.
 
-## Gallery presentation (0.2.1)
+## Gallery presentation (0.2.2)
 
 The image/video viewer reserves system-bar and display-cutout safe areas for its
 controls. Rename, Export (private captures), Share and Delete use the same
-font-scaled button height; the image yields space to the actions. Rename and
-Export have full-width rows. Labels can use two lines, breaking only between
+measured-text button height; the image yields space to the actions. The grid adapts
+to available width and real translated words (four, two or one column). The actual
+header is measured first, rather than reserving an assumed fixed header height.
+Labels can use two lines, breaking only between
 whole words, with modest font fitting instead of trailing-letter wrapping. Extremely small
 windows can scroll the footer instead of clipping its controls. Storage badges
-are compact single-line pastel pills: green for Phone gallery and red for App
-storage, with the full location available to accessibility services. Selection
+are compact single-line pastel pills with dark matching outlines: green for Phone
+gallery and red for App storage, with the full location available to accessibility services. Selection
 does not change badge width or line count. Both capture delays range from 0 to
 10 seconds, including previously saved larger values.
 

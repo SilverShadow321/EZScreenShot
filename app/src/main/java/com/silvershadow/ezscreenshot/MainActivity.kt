@@ -333,7 +333,7 @@ private fun HomeScreen(refreshKey: Int, onChanged: () -> Unit, onSettings: () ->
                     .padding(padding)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp),
-                // The text buttons between the sections already bring their own touch padding.
+                // Keep sections compact; the Description card has its own separation below.
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 if (failure != null || (unsupported && !compatibilityDismissed)) {
@@ -351,7 +351,6 @@ private fun HomeScreen(refreshKey: Int, onChanged: () -> Unit, onSettings: () ->
 
                 if (HelperAccess.method == HelperAccess.Method.Standard) {
                     Text(stringResource(R.string.standard_title), Modifier.padding(top = 16.dp))
-                    TextButton(onClick = { showHelp = true }) { Text(stringResource(R.string.settings_how_it_works)) }
                 }
                 else WatcherCard(
                     status = status,
@@ -359,7 +358,6 @@ private fun HomeScreen(refreshKey: Int, onChanged: () -> Unit, onSettings: () ->
                     enabled = enabled,
                     setupStepsLeft = HelperAccess.setupSteps(context, onChanged).count { !it.done },
                     onToggle = ::toggleWatcher,
-                    onHelp = { showHelp = true },
                     onSetup = onSettings,
                     onFixAccess = {
                         runCatching {
@@ -426,7 +424,6 @@ private fun CaptureProblemCard(
     }
 }
 
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun WatcherCard(
     status: SnapClient.Status,
@@ -434,7 +431,6 @@ private fun WatcherCard(
     enabled: Boolean,
     setupStepsLeft: Int,
     onToggle: () -> Unit,
-    onHelp: () -> Unit,
     onSetup: () -> Unit,
     onFixAccess: () -> Unit,
     onAllow: () -> Unit,
@@ -541,21 +537,15 @@ private fun WatcherCard(
             }
         }
 
-        androidx.compose.foundation.layout.FlowRow(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-        ) {
-            TextButton(onClick = onHelp) { Text(stringResource(R.string.settings_how_it_works)) }
-            if (setupStepsLeft > 0) {
-                TextButton(onClick = onSetup) {
-                    Text(
-                        if (setupStepsLeft == 1) {
-                            stringResource(R.string.finish_setup_one)
-                        } else {
-                            stringResource(R.string.finish_setup_many, setupStepsLeft)
-                        },
-                    )
-                }
+        if (setupStepsLeft > 0) {
+            TextButton(onClick = onSetup, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                Text(
+                    if (setupStepsLeft == 1) {
+                        stringResource(R.string.finish_setup_one)
+                    } else {
+                        stringResource(R.string.finish_setup_many, setupStepsLeft)
+                    },
+                )
             }
         }
     }
@@ -861,8 +851,6 @@ internal fun CaptureViewer(
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         // A Dialog is a separate window. Own its safe area instead of relying on OEM decor fitting.
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
-        // Actions have priority over image height, including landscape and enlarged text.
-        val maximumFooterHeight = (maxHeight - 80.dp).coerceAtLeast(0.dp)
         Column(
             Modifier.fillMaxSize(),
         ) {
@@ -894,6 +882,10 @@ internal fun CaptureViewer(
                 )
             }
 
+            // Measure the real header first; no assumed 80dp height on OEM fonts/large text.
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            val footerLimit = maxHeight
+            Column(Modifier.fillMaxSize()) {
             HorizontalPager(
                 state = pager,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -913,8 +905,10 @@ internal fun CaptureViewer(
                 current, onDeleted,
                 onShare = { current?.let { shareCapture(context, it.uri) } },
                 onDelete = { confirm = true },
-                modifier = Modifier.heightIn(max = maximumFooterHeight),
+                modifier = Modifier.heightIn(max = footerLimit),
             )
+            }
+            }
         }
         }
         }
@@ -1333,6 +1327,7 @@ private fun SettingsScreen(refreshKey: Int, theme: ThemeMode, onTheme: (ThemeMod
                 .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
+            LanguageSection()
             if (Recorder.state != Recorder.State.Idle) SettingsSection(stringResource(R.string.active_recording)) { RecordButton(ready = true) }
             CaptureMethodPanel(onChanged)
             SetupSection(HelperAccess.setupSteps(context, onChanged))
@@ -1461,8 +1456,6 @@ private fun SettingsScreen(refreshKey: Int, theme: ThemeMode, onTheme: (ThemeMod
                 }
                 DescriptionExpander { Text(stringResource(R.string.allow_screenshots_detail), fontSize = 14.sp, lineHeight = 20.sp) }
             }
-            LanguageSection()
-
             SettingsSection(stringResource(R.string.settings_appearance)) {
                 Column(Modifier.selectableGroup()) {
                     ThemeMode.entries.forEach { mode ->

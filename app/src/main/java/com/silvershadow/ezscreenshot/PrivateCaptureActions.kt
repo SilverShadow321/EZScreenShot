@@ -1,18 +1,15 @@
 package com.silvershadow.ezscreenshot
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -26,66 +23,41 @@ internal fun CaptureViewerActions(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Reserve two text lines at the user's font scale for every action, even one-line labels.
-    val actionHeight = (with(LocalDensity.current) {
-        MaterialTheme.typography.labelLarge.lineHeight.toDp() * 2
-    } + 24.dp).coerceAtLeast(52.dp)
-    Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
-        Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-            item?.let { CaptureItemActions(it, onChanged, actionHeight) }
-            Row(
-                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Button(onClick = onShare, enabled = item != null,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                    modifier = Modifier.weight(1f).height(actionHeight)) {
-                    ViewerActionText(stringResource(R.string.viewer_share))
-                }
-                OutlinedButton(onClick = onDelete, enabled = item != null,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
-                    modifier = Modifier.weight(1f).height(actionHeight)) {
-                    ViewerActionText(stringResource(R.string.action_delete))
-                }
-            }
-        }
-    }
-}
-
-/** Rename either owned storage location; exporting a private copy keeps the original. */
-@Composable
-internal fun CaptureItemActions(item: CaptureStore.Item, onChanged: (String) -> Unit, actionHeight: Dp) {
-    val isPublic = CaptureStore.isGallery(item.uri)
+    val isPublic = item?.let { CaptureStore.isGallery(it.uri) } ?: true
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var rename by remember(item.uri) { mutableStateOf(false) }
-    var export by remember(item.uri) { mutableStateOf(false) }
-    var name by remember(item.uri, item.name) { mutableStateOf(item.name.substringBeforeLast('.')) }
+    var rename by remember(item?.uri) { mutableStateOf(false) }
+    var export by remember(item?.uri) { mutableStateOf(false) }
+    var name by remember(item?.uri, item?.name) { mutableStateOf(item?.name?.substringBeforeLast('.') ?: "") }
     var working by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            Text(item.name, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
-            StorageBadge(isPublic, Modifier.padding(start = 8.dp, top = 4.dp, bottom = 4.dp))
-        }
-        // Long translated file-action verbs need the full width, not half of a four-button grid.
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { failed = false; rename = true }, enabled = !working,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                modifier = Modifier.fillMaxWidth().height(actionHeight)) {
-                ViewerActionText(stringResource(R.string.rename_capture))
+    val labels = buildList {
+        add(stringResource(R.string.rename_capture))
+        if (!isPublic) add(stringResource(R.string.export_gallery))
+        add(stringResource(R.string.viewer_share))
+        add(stringResource(R.string.action_delete))
+    }
+    Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
+        Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
+            item?.let {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Text(it.name, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    StorageBadge(isPublic, Modifier.padding(start = 8.dp))
+                }
             }
-            if (!isPublic) OutlinedButton(onClick = { failed = false; export = true }, enabled = !working,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                modifier = Modifier.fillMaxWidth().height(actionHeight)) {
-                ViewerActionText(stringResource(R.string.export_gallery))
+            ViewerActionGrid(labels, enabled = item != null && !working) { index ->
+                when (index) {
+                    0 -> { failed = false; rename = true }
+                    labels.lastIndex -> onDelete()
+                    labels.lastIndex - 1 -> onShare()
+                    else -> { failed = false; export = true }
+                }
             }
         }
     }
-    if (rename) AlertDialog(
+    if (rename && item != null) AlertDialog(
         onDismissRequest = { if (!working) rename = false },
         title = { Text(stringResource(R.string.rename_capture)) },
         text = {
@@ -112,7 +84,7 @@ internal fun CaptureItemActions(item: CaptureStore.Item, onChanged: (String) -> 
         },
         dismissButton = { TextButton(enabled = !working, onClick = { rename = false }) { Text(stringResource(R.string.viewer_cancel)) } },
     )
-    if (export) AlertDialog(
+    if (export && item != null) AlertDialog(
         onDismissRequest = { if (!working) export = false },
         title = { Text(stringResource(R.string.export_gallery)) },
         text = { Text(stringResource(if (failed) R.string.export_failed else R.string.export_warning)) },
