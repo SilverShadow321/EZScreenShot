@@ -17,6 +17,8 @@ val releaseKeystore = Properties().apply {
 android {
     namespace = "com.silvershadow.ezscreenshot"
     compileSdk = 36
+    // Opt in to same-signer instrumentation of the actual release APK without a debug app install.
+    testBuildType = providers.gradleProperty("instrumentedBuildType").getOrElse("debug")
 
     defaultConfig {
         applicationId = "com.silvershadow.ezscreenshot"

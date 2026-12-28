@@ -16,6 +16,13 @@
     <string name="export_warning">A copy will become visible to your phone gallery and other permitted apps. The private original will be kept.</string>
     <string name="export_failed">Export failed. The private original is unchanged.</string>
     <string name="export_done">Exported a copy to phone gallery. The private original is kept.</string>
+    <string name="storage_private_badge">Private</string>
+    <string name="storage_public_badge">Phone gallery</string>
+    <string name="export_already_public">The selected items are already in the phone gallery. No export is needed.</string>
+    <string name="share_failed">Could not open a sharing app. Try again or choose another app.</string>
+    <string name="gallery_previous">Previous</string>
+    <string name="gallery_next">Next</string>
+    <string name="gallery_page">Page %1$d of %2$d</string>
     <string name="exporting">Exporting…</string>
     <string name="floating_hint_short">Camera: screenshot. Video: record. Gear: app. Drag any icon to move; opacity and timers are in Settings.</string>
     <string name="notifications_required">Allow EZ ScreenShot notifications first, so you can cancel a hidden countdown or stop recording.</string>

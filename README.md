@@ -85,7 +85,19 @@ than treating an Android version alone as proof of capture compatibility.
 Retains the original gallery/private storage choice, viewer, zoom, paging,
 sharing, multi-select, save-to-gallery and confirmed deletion. New private
 screenshots are published atomically, never listed while being written.
-Private images and videos can be renamed from their viewer. Export creates a
+Images and videos in either private storage or this app's phone-gallery folders
+can be renamed from their viewer. Gallery cards and viewers identify **Private**
+and **Phone gallery** locations. The storage setting affects future captures;
+it does not move existing files. Export is enabled when the selection includes
+private media; selecting only public media shows why no export is needed.
+
+Selected images, videos or mixed selections can be shared through Android's
+share sheet. Only the chosen content URIs receive temporary read grants; media
+is not loaded into an in-memory batch or uploaded automatically. Gallery paging
+keeps six thumbnail cards mounted while making older captures selectable and
+preserving selection across pages.
+
+Export creates a
 verified phone-gallery copy and keeps the private original; duplicates and
 invalid/path-like rename targets are rejected, never overwritten.
 
@@ -132,7 +144,10 @@ AGENTS.md for actual tests and unverified device/OEM limitations.
 ### Repeatable emulator storage check
 
 On a dedicated test emulator, build `:app:assembleDebugAndroidTest`, install its
-test APK alongside the debug app, then run:
+test APK alongside the debug app. To test the actual signed release instead,
+build `:app:assembleReleaseAndroidTest -PinstrumentedBuildType=release` and install
+that matching-signer test APK alongside the release. Never distribute the test
+APK. Then run:
 
 ```text
 adb -s emulator-5562 shell am instrument -w -e videoName DEMO_RECORDING.mp4 com.silvershadow.ezscreenshot.test/com.silvershadow.ezscreenshot.PrivateStorageInstrumentation
@@ -141,7 +156,9 @@ adb -s emulator-5562 shell am instrument -w -e videoName DEMO_RECORDING.mp4 com.
 Replace the filename with an existing demo recording created by this app in
 the phone gallery. Omitting `-e videoName ...` checks images only. The runner
 creates/removes its own fixtures and restores the storage preference; it does
-not change the supplied recording. Do not run diagnostic tests against a
+not change the supplied recording. It also checks owned public-media rename,
+collisions, byte integrity and selected-media read grants using a separate-UID
+receiver installed only in the test APK. Do not run diagnostic tests against a
 personal media library. The optional `-PezssTestTarget=true` build includes a
 separate owned FLAG_SECURE demo app, never the delivery APK.
 

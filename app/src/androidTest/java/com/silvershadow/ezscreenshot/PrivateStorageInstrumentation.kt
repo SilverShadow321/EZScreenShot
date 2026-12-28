@@ -3,14 +3,22 @@ package com.silvershadow.ezscreenshot
 import android.app.Activity
 import android.app.Instrumentation
 import android.content.ContentUris
+import android.content.Intent
+import android.content.ComponentName
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
+import android.os.Handler
+import android.os.Looper
+import android.os.Process
+import android.os.ResultReceiver
 import android.provider.MediaStore
 import java.io.File
 import java.security.MessageDigest
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** Destructive only to its own newly-created fixtures. Run on a dedicated test emulator.
  * Optional -e videoName <existing app-owned demo recording.mp4> tests video operations too.
@@ -30,6 +38,23 @@ class PrivateStorageInstrumentation : Instrumentation() {
         val galleryCreated = mutableListOf<Uri>()
         var assertions = 0
         fun verify(value: Boolean, message: String) { check(value) { message }; assertions++ }
+        fun verifyRecipient(send: Intent) {
+            val latch = CountDownLatch(1)
+            var reply: Bundle? = null
+            var resultCode = Activity.RESULT_CANCELED
+            val receiver = object : ResultReceiver(Handler(Looper.getMainLooper())) {
+                override fun onReceiveResult(code: Int, data: Bundle?) { resultCode = code; reply = data; latch.countDown() }
+            }
+            ctx.startActivity(Intent(send).apply {
+                component = ComponentName(context.packageName, ShareProbeActivity::class.java.name)
+                putExtra("result", receiver)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            })
+            verify(latch.await(15, TimeUnit.SECONDS), "Share recipient did not return")
+            verify(reply?.getInt("uid") != Process.myUid(), "Share probe reused app UID")
+            verify(resultCode == Activity.RESULT_OK && reply?.getLongArray("sizes")?.size == send.clipData?.itemCount,
+                "Recipient could not read every selected stream")
+        }
         fun digest(uri: Uri): List<Byte> = ctx.contentResolver.openInputStream(uri)!!.use {
             val sha = MessageDigest.getInstance("SHA-256")
             val buffer = ByteArray(8192)
@@ -61,6 +86,30 @@ class PrivateStorageInstrumentation : Instrumentation() {
             verify(exported.size == 1, "Export not published in phone MediaStore")
             verify(digest(exported.single()) == hash, "Export changed bytes")
             verify(digest(renamed.uri) == hash, "Export did not keep private original")
+            val publicItem = CaptureStore.list(ctx).first { it.uri == exported.single() }
+            val send = CaptureSharing.intent(listOf(renamed.uri, publicItem.uri))
+            verify(send.action == Intent.ACTION_SEND_MULTIPLE, "Batch share action incorrect")
+            verify(send.clipData?.itemCount == 2, "Not all share URIs receive a grant")
+            verify(send.type == if (video) "video/mp4" else "image/png", "Share MIME incorrect")
+            verify(send.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0, "Missing read grant")
+            verify(send.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION == 0, "Unexpected write grant")
+            val streamUris = send.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
+            verify(streamUris == arrayListOf(renamed.uri, publicItem.uri), "Share selection changed")
+            verifyRecipient(send)
+            verify(!CaptureStore.rename(ctx, publicItem, "../escape"), "Unsafe public name accepted")
+            verify(CaptureStore.rename(ctx, publicItem, "$stem public"), "Public rename failed")
+            val publicRenamed = CaptureStore.list(ctx).first { it.uri == publicItem.uri }
+            verify(publicRenamed.name == "$stem public" + if (video) ".mp4" else ".png", "Public name mismatch")
+            verify(publicRenamed.date == publicItem.date, "Public rename changed capture date")
+            verify(digest(publicRenamed.uri) == hash, "Public rename changed bytes")
+            verify(!CaptureStore.exportToGallery(ctx, publicRenamed), "Public copy exported again")
+            val collisionBefore = gallery(renamed.name, video)
+            verify(CaptureStore.exportToGallery(ctx, renamed), "Second export fixture failed")
+            val collisionUris = gallery(renamed.name, video).filterNot { it in collisionBefore }
+            galleryCreated += collisionUris
+            verify(collisionUris.size == 1, "Collision fixture missing")
+            verify(!CaptureStore.rename(ctx, publicRenamed, renamed.name), "Public collision accepted")
+            verify(digest(publicRenamed.uri) == hash, "Collision damaged source")
             verify(CaptureStore.delete(ctx, renamed.uri), "Private deletion failed")
             verify(CaptureStore.list(ctx).none { it.uri == renamed.uri }, "Deleted capture remains listed")
             verify(digest(exported.single()) == hash, "Private deletion removed gallery copy")
@@ -80,6 +129,7 @@ class PrivateStorageInstrumentation : Instrumentation() {
             image.recycle()
             exercise(first, false, "EZSS audit image ${System.currentTimeMillis()}")
             verify(!CaptureStore.delete(ctx, Uri.parse("content://invalid.provider/captures/test.png")), "Foreign URI accepted")
+            verify(!CaptureStore.rename(ctx, CaptureStore.Item(Uri.parse("content://invalid.provider/captures/test.png"), "test.png", 0), "safe"), "Foreign rename accepted")
             videoName?.let { name ->
                 val source = gallery(name, true).single()
                 val pending = CaptureStore.newVideo(ctx)
@@ -87,6 +137,12 @@ class PrivateStorageInstrumentation : Instrumentation() {
                     ctx.contentResolver.openInputStream(source)!!.use { it.copyTo(output) }
                 }
                 exercise(pending.finish(), true, "EZSS audit video ${System.currentTimeMillis()}")
+                val mixed = CaptureSharing.intent(listOf(collision.uri, source))
+                verify(mixed.type == "*/*" && mixed.action == Intent.ACTION_SEND_MULTIPLE, "Mixed-media share invalid")
+                verifyRecipient(mixed)
+                val single = CaptureSharing.intent(listOf(source))
+                verify(single.type == "video/mp4" && single.action == Intent.ACTION_SEND, "Single-video share invalid")
+                verifyRecipient(single)
                 verify(gallery(name, true).single() == source, "Supplied demo recording changed")
             }
             result.putString("stream", "PASS: $assertions private storage assertions; image=true video=${videoName != null}\n")

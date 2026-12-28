@@ -12,22 +12,24 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Private-only operations. Export keeps the original, rename never overwrites another capture. */
+/** Rename either owned storage location; exporting a private copy keeps the original. */
 @Composable
-internal fun PrivateCaptureActions(item: CaptureStore.Item, onChanged: (String) -> Unit) {
-    if (CaptureStore.isGallery(item.uri)) return
+internal fun CaptureItemActions(item: CaptureStore.Item, onChanged: (String) -> Unit) {
+    val isPublic = CaptureStore.isGallery(item.uri)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var rename by remember(item.uri) { mutableStateOf(false) }
     var export by remember(item.uri) { mutableStateOf(false) }
-    var name by remember(item.uri) { mutableStateOf(item.name.substringBeforeLast('.')) }
+    var name by remember(item.uri, item.name) { mutableStateOf(item.name.substringBeforeLast('.')) }
     var working by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         Text(item.name, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(if (isPublic) R.string.storage_public_badge else R.string.storage_private_badge),
+            style = MaterialTheme.typography.labelMedium)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { failed = false; rename = true }, enabled = !working, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.rename_capture)) }
-            OutlinedButton(onClick = { failed = false; export = true }, enabled = !working, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.export_gallery)) }
+            if (!isPublic) OutlinedButton(onClick = { failed = false; export = true }, enabled = !working, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.export_gallery)) }
         }
     }
     if (rename) AlertDialog(
@@ -46,7 +48,7 @@ internal fun PrivateCaptureActions(item: CaptureStore.Item, onChanged: (String) 
             TextButton(enabled = !working && CaptureNames.filename(name, item.isVideo) != null, onClick = {
                 working = true
                 scope.launch {
-                    val ok = withContext(Dispatchers.IO) { CaptureStore.renamePrivate(context, item, name) }
+                    val ok = withContext(Dispatchers.IO) { CaptureStore.rename(context, item, name) }
                     working = false
                     if (ok) { rename = false; onChanged(context.getString(R.string.rename_done)) } else failed = true
                 }

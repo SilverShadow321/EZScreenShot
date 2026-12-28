@@ -428,6 +428,33 @@ object CaptureStore {
     }
 
     @Synchronized
+    fun rename(context: Context, item: Item, requested: String): Boolean = runCatching {
+        if (!isGallery(item.uri)) return renamePrivate(context, item, requested)
+        val uri = item.uri
+        val segments = uri.pathSegments
+        if (uri.scheme != "content" || segments.size != 4 || segments[0] !in setOf("external", "external_primary") ||
+            segments[1] != (if (item.isVideo) "video" else "images") || segments[2] != "media" ||
+            segments[3].toLongOrNull() == null) return false
+        val name = CaptureNames.filename(requested, item.isVideo) ?: return false
+        val resolver = context.contentResolver
+        val columns = arrayOf(MediaStore.MediaColumns.OWNER_PACKAGE_NAME, MediaStore.MediaColumns.RELATIVE_PATH,
+            MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.MIME_TYPE)
+        val current = resolver.query(uri, columns, null, null, null)?.use { cursor ->
+            if (!cursor.moveToFirst()) null else columns.indices.map { cursor.getString(it) }
+        } ?: return false
+        val folder = if (item.isVideo) "$VIDEO_PATH/" else "${Environment.DIRECTORY_PICTURES}/Screenshots/"
+        if (current[0] != context.packageName || current[1] != folder || current[3] != mimeType(uri)) return false
+        if (current[2] == name) return true
+        val collection = if (item.isVideo) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+        val collision = resolver.query(collection, arrayOf(MediaStore.MediaColumns._ID),
+            "${MediaStore.MediaColumns.RELATIVE_PATH}=? AND ${MediaStore.MediaColumns.DISPLAY_NAME}=?",
+            arrayOf(folder, name), null)?.use { it.moveToFirst() } ?: return false
+        if (collision) return false
+        resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.DISPLAY_NAME, name) },
+            "${MediaStore.MediaColumns.OWNER_PACKAGE_NAME}=?", arrayOf(context.packageName)) == 1
+    }.getOrDefault(false)
+
+    @Synchronized
     fun renamePrivate(context: Context, item: Item, requested: String): Boolean = runCatching {
         val original = privateFile(context, item.uri) ?: return false
         val name = CaptureNames.filename(requested, item.isVideo) ?: return false

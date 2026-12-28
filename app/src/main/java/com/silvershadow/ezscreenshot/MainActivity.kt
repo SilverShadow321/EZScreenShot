@@ -2,7 +2,6 @@ package com.silvershadow.ezscreenshot
 
 import android.Manifest
 import android.app.Activity
-import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.os.PowerManager
@@ -806,10 +805,13 @@ private fun RecentCaptures(
     var selecting by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var page by rememberSaveable { mutableIntStateOf(0) }
+    val pageCount = maxOf(1, (captures.size + 5) / 6)
 
     LaunchedEffect(captures) {
         val live = captures.map { it.uri.toString() }.toSet()
         selected = selected.intersect(live)
+        page = page.coerceIn(0, pageCount - 1)
     }
 
     // Read through state, not a captured list: the ::saveSelected/::deleteSelected references
@@ -817,6 +819,14 @@ private fun RecentCaptures(
     val currentCaptures by rememberUpdatedState(captures)
     fun selectedItems() = currentCaptures.filter { selected.contains(it.uri.toString()) }
     val canSave = selectedItems().any { !CaptureStore.isGallery(it.uri) }
+
+    fun shareSelected() {
+        val uris = selectedItems().map { it.uri }
+        if (uris.isEmpty()) return
+        if (!shareCaptures(context, uris)) scope.launch {
+            onMessage(context.getString(R.string.share_failed))
+        }
+    }
 
     fun toggle(uri: String) {
         selected = if (selected.contains(uri)) selected - uri else selected + uri
@@ -902,15 +912,23 @@ private fun RecentCaptures(
         if (selecting) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilledTonalButton(
-                    onClick = ::saveSelected,
-                    enabled = canSave,
+                    onClick = ::shareSelected,
+                    enabled = selected.isNotEmpty(),
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                ) { Text(stringResource(R.string.save_to_gallery)) }
+                ) { Text(stringResource(R.string.action_share)) }
                 OutlinedButton(
                     onClick = { confirmDelete = true },
                     enabled = selected.isNotEmpty(),
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 ) { Text(stringResource(R.string.delete_selected)) }
+            }
+            FilledTonalButton(onClick = ::saveSelected, enabled = canSave,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.save_to_gallery))
+            }
+            if (selected.isNotEmpty() && !canSave) {
+                Text(stringResource(R.string.export_already_public), fontSize = 14.sp, lineHeight = 20.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -940,7 +958,14 @@ private fun RecentCaptures(
                 }
             }
         } else {
-            val shown = captures.take(6)
+            val safePage = page.coerceIn(0, pageCount - 1)
+            if (pageCount > 1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { page = safePage - 1 }, enabled = safePage > 0) { Text(stringResource(R.string.gallery_previous)) }
+                Text(stringResource(R.string.gallery_page, safePage + 1, pageCount), fontSize = 14.sp)
+                TextButton(onClick = { page = safePage + 1 }, enabled = safePage + 1 < pageCount) { Text(stringResource(R.string.gallery_next)) }
+            }
+            val shown = captures.drop(safePage * 6).take(6)
             shown.chunked(2).forEach { row ->
                 Row(
                     Modifier.fillMaxWidth(),
@@ -954,7 +979,7 @@ private fun RecentCaptures(
                             selecting = selecting,
                             selected = selected.contains(id),
                             onClick = {
-                                if (selecting) toggle(id) else onOpen(shown.indexOf(item))
+                                if (selecting) toggle(id) else onOpen(safePage * 6 + shown.indexOf(item))
                             },
                             onLongClick = {
                                 if (!selecting) {
@@ -1010,6 +1035,7 @@ private fun CaptureCard(
         loaded = true
     }
     val time = captureTime(item.date)
+    val storageLabel = stringResource(if (CaptureStore.isGallery(item.uri)) R.string.storage_public_badge else R.string.storage_private_badge)
     val duration = item.durationMs?.let { clockText(it) }
     val description = when {
         !item.isVideo -> stringResource(R.string.capture_content_description, time)
@@ -1040,7 +1066,7 @@ private fun CaptureCard(
                     if (bitmap != null) {
                         androidx.compose.foundation.Image(
                             bitmap = bitmap.asImageBitmap(),
-                            contentDescription = description,
+                            contentDescription = "$description, $storageLabel",
                             contentScale = ContentScale.Crop,
                             // The default filter makes shrunken screenshots look jagged.
                             filterQuality = FilterQuality.High,
@@ -1051,7 +1077,13 @@ private fun CaptureCard(
                             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                         }
                     } else {
-                        Box(Modifier.fillMaxSize().semantics { contentDescription = description })
+                        Box(Modifier.fillMaxSize().semantics { contentDescription = "$description, $storageLabel" })
+                    }
+                    Surface(Modifier.align(Alignment.TopStart).padding(8.dp),
+                        color = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface,
+                        shape = RoundedCornerShape(8.dp)) {
+                        Text(storageLabel, Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                     if (item.isVideo) {
                         // The description above already says it is a video and how long it is.
@@ -1189,7 +1221,7 @@ private fun CaptureViewer(
                 }
             }
 
-            current?.let { PrivateCaptureActions(it, onDeleted) }
+            current?.let { CaptureItemActions(it, onDeleted) }
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -1470,15 +1502,15 @@ private fun relativeTime(time: Long): String =
     ).toString()
 
 private fun shareCapture(context: Context, uri: Uri) {
-    val send = Intent(Intent.ACTION_SEND)
-        .setType(CaptureStore.mimeType(uri))
-        .putExtra(Intent.EXTRA_STREAM, uri)
-        .apply { clipData = ClipData.newRawUri(null, uri) }
-        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    runCatching {
-        context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    if (!shareCaptures(context, listOf(uri))) {
+        Toast.makeText(context, R.string.share_failed, Toast.LENGTH_LONG).show()
     }
 }
+
+private fun shareCaptures(context: Context, uris: List<Uri>): Boolean = runCatching {
+    context.startActivity(Intent.createChooser(CaptureSharing.intent(uris), null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    true
+}.getOrDefault(false)
 
 /** Always-visible setup steps, with the next unfinished step first. */
 @Composable
