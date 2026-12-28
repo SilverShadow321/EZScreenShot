@@ -88,10 +88,11 @@ internal class GalleryIndex(context: Context) : SQLiteOpenHelper(context.applica
                 lock.withLock {
                 val db = readableDatabase
                 val total = db.rawQuery("SELECT COUNT(*) FROM captures", null).use { it.moveToFirst(); it.getInt(0) }
-                val offset = (params.key ?: 0).coerceIn(0, maxOf(0, total - 1))
+                val window = GalleryPaging.window(params.key,params.loadSize,total,params is LoadParams.Prepend)
+                val offset = window.offset
                 val result = db.rawQuery("SELECT uri,name,date,video,duration FROM captures ORDER BY date DESC,uri ASC LIMIT ? OFFSET ?",
-                    arrayOf(params.loadSize.toString(), offset.toString())).use { c -> buildList { while(c.moveToNext()) add(read(c)) } }
-                LoadResult.Page(result, if (offset == 0) null else maxOf(0, offset - params.loadSize),
+                    arrayOf(window.count.toString(), offset.toString())).use { c -> buildList { while(c.moveToNext()) add(read(c)) } }
+                LoadResult.Page(result, if (offset == 0) null else offset,
                     if (offset + result.size >= total) null else offset + result.size,
                     itemsBefore = offset, itemsAfter = maxOf(0, total - offset - result.size))
                 }
@@ -143,9 +144,10 @@ internal class GalleryIndex(context: Context) : SQLiteOpenHelper(context.applica
                                 work.third.forEach { syncPrivateName(it) }
                             }
                         }
+                        // Invalidate before readers acquire the index lock and see a new row count.
+                        invalidatePages()
                     } }
                     failed.value = false
-                    invalidatePages()
                 } catch(e: CancellationException) { throw e }
                 catch(e: Exception) {
                     failed.value = true

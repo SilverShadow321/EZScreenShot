@@ -64,6 +64,10 @@ internal object GalleryScaleCheck {
                 check(loaded.data.filter {it.isVideo && !CaptureStore.isGallery(it.uri)}.all {it.durationMs==null})
             }
             val first=source.load(PagingSource.LoadParams.Refresh(0,48,true)) as PagingSource.LoadResult.Page
+            val middle=source.load(PagingSource.LoadParams.Refresh(count/2,96,true)) as PagingSource.LoadResult.Page
+            val previous=source.load(PagingSource.LoadParams.Prepend(middle.prevKey!!,48,true)) as PagingSource.LoadResult.Page
+            val combined=source.load(PagingSource.LoadParams.Refresh(count/2-48,144,true)) as PagingSource.LoadResult.Page
+            check(previous.data.map {it.uri}+middle.data.map {it.uri}==combined.data.map {it.uri}) {"Prepend skipped/duplicated metadata"}
             repeat(12) {GalleryThumbnails.load(context,first.data[it],320,426)}
             check(GalleryThumbnails.memoryBytes()<=GalleryThumbnails.RAM_BYTES)
             val cache=File(context.cacheDir,"gallery-thumbnails").listFiles()?.sumOf {it.length()} ?: 0L
