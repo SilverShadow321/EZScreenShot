@@ -295,7 +295,7 @@
     <string name="storage_private_badge">Личное</string>
     <string name="storage_public_badge">Галерея телефона</string>
     <string name="storage_public_compact">Галерея</string>
-    <string name="storage_private_compact">В приложении</string>
+    <string name="storage_private_compact">Личное</string>
     <string name="theme_dark">Тёмная</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_system">Как на телефоне</string>

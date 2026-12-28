@@ -69,18 +69,22 @@ internal fun CaptureItemActions(item: CaptureStore.Item, onChanged: (String) -> 
     var working by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-        Text(item.name, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        StorageBadge(isPublic, Modifier.padding(vertical = 4.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Text(item.name, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
+            StorageBadge(isPublic, Modifier.padding(start = 8.dp, top = 4.dp, bottom = 4.dp))
+        }
+        // Long translated file-action verbs need the full width, not half of a four-button grid.
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { failed = false; rename = true }, enabled = !working,
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                modifier = Modifier.weight(1f).height(actionHeight)) {
+                modifier = Modifier.fillMaxWidth().height(actionHeight)) {
                 Text(stringResource(R.string.rename_capture), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (!isPublic) OutlinedButton(onClick = { failed = false; export = true }, enabled = !working,
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                modifier = Modifier.weight(1f).height(actionHeight)) {
+                modifier = Modifier.fillMaxWidth().height(actionHeight)) {
                 Text(stringResource(R.string.export_gallery), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
             }

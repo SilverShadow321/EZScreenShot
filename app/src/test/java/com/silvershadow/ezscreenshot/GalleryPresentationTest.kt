@@ -53,6 +53,7 @@ class GalleryPresentationTest {
         assertTrue(actions.contains("modifier.fillMaxWidth().verticalScroll(rememberScrollState())"))
         assertTrue(actions.contains("coerceAtLeast(52.dp)"))
         assertEquals(4, Regex("height\\(actionHeight\\)").findAll(actions).count())
+        assertEquals(2, Regex("fillMaxWidth\\(\\)\\.height\\(actionHeight\\)").findAll(actions).count())
     }
 
     @Test fun bothTimerControlsUseTheSameTenSecondLimit() {
