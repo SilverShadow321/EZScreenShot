@@ -28,11 +28,20 @@ Approve display-over-other-apps permission yourself when prompted.
 - Four equally sized controls; default toolbar height is 56 dp (30% less than preview 1).
 - Camera: hide the panel, wait for the configured timer (default 1 s),
   take one screenshot, then restore the panel. Cancel via its notification.
-- Video camera: start an advanced recording. The toolbar immediately becomes
-  one fixed, half-transparent circular Stop button at the safe top-right,
-  including countdown and finishing. The Stop button can appear in the video;
-  the full toolbar is restored only after recording has finished. Recording
-  remains unavailable in Standard mode.
+- Video camera: start an advanced recording. A fixed, half-transparent Stop
+  control uses a separate SurfaceView layer at the safe top-right. On the
+  Android 14-16 capture path, its SurfaceControl is passed to the helper and
+  excluded with CaptureArgs.Builder.setExcludeLayers before encoding starts.
+  If this API is unavailable, the helper is older, or the surface is replaced
+  mid-recording, the control is hidden instead: Stop remains in the ongoing
+  notification and Quick Settings. No image masking, black patch or video
+  postprocessing is used. Tapping Stop hides it immediately. After the helper
+  acknowledges that sampling has stopped, the full toolbar returns at its saved
+  position while the video finishes saving. Camera/video are disabled; Settings
+  and X remain enabled. Capture buttons automatically re-enable
+  after file/helper cleanup completes. Opening the app or closing controls does
+  not cancel the pending save.
+  Standard mode remains screenshot-only. OEM/non-public API support varies.
 - Gear: remove the panel and open the app's main screen. A running advanced recording
   also has a Stop notification; opening Settings does not discard its video.
 - X: close the floating controls without opening the app. In Standard mode this
@@ -53,6 +62,13 @@ Standard sessions stop instead of silently obtaining new permission. Nothing
 starts the overlay or Standard session automatically after reboot.
 
 ## Gallery and recording
+
+Home contains the floating Start/Stop control, watcher/access status and How
+it works. There are no in-app Capture/Record start buttons. Open **Gallery**
+with the image icon beside Settings; its top-left back arrow returns Home.
+All saved images/videos, selection and viewer actions live there. Media
+observers/thumbnails are not created on Home. Settings section headings share
+one 22sp semibold style with accessibility heading semantics.
 
 Retains the original gallery/private storage choice, viewer, zoom, paging,
 sharing, multi-select, save-to-gallery and confirmed deletion. New private

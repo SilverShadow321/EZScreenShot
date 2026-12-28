@@ -21,6 +21,7 @@ import android.os.SystemClock
 import android.system.Os
 import android.util.Log
 import android.view.Surface
+import android.view.SurfaceControl
 import java.io.File
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Method
@@ -47,11 +48,29 @@ class RecorderService : IRecorderService.Stub() {
     @Volatile private var detail = ""
     @Volatile private var finished: CountDownLatch? = null
     @Volatile private var reports: WindowReports? = null
+    @Volatile private var preparedScreen: Screen? = null
+
+    @Synchronized
+    override fun excludeOverlay(overlay: SurfaceControl?): Boolean {
+        check(phase != "recording" && phase != "finishing") { "busy: a recording is already running" }
+        preparedScreen?.close()
+        preparedScreen = null
+        try {
+            exemptHiddenApis()
+            require(overlay?.isValid != false) { "overlay surface was replaced" }
+            return Screen(overlay).also { preparedScreen = it }.excludesOverlay
+        } catch (e: Exception) {
+            overlay?.release()
+            throw e
+        }
+    }
 
     override fun destroy() {
         askStop("user")
         runCatching { finished?.await(4, TimeUnit.SECONDS) }
         reports?.kill()
+        preparedScreen?.close()
+        preparedScreen = null
         exitProcess(0)
     }
 
@@ -83,6 +102,11 @@ class RecorderService : IRecorderService.Stub() {
 
     override fun stop() = askStop("user")
 
+    override fun stopCapture(): Boolean {
+        askStop("user")
+        return stopAsked || phase != "recording"
+    }
+
     override fun status(): String {
         val elapsed = if (startedAt == 0L) 0L else (if (endedAt != 0L) endedAt else SystemClock.elapsedRealtime()) - startedAt
         return "$phase|$elapsed|$frames|$fps|$reason|$lowestMb|$detail"
@@ -104,12 +128,13 @@ class RecorderService : IRecorderService.Stub() {
 
     private fun run(output: ParcelFileDescriptor, maxSeconds: Int, latch: CountDownLatch) {
         var encoder: Encoder? = null
+        var screen: Screen? = null
         var saved = false
         val collector = WindowReports().also { reports = it }
         try {
             exemptHiddenApis()
-            val screen = Screen()
-            record(screen, output, maxSeconds) { shot ->
+            val capture = (preparedScreen ?: Screen(null)).also { screen = it; preparedScreen = null }
+            record(capture, output, maxSeconds) { shot ->
                 val target = encoder ?: Encoder(output, shot.buffer.width, shot.buffer.height, fps).also { encoder = it }
                 target.draw(shot)
             }
@@ -132,6 +157,7 @@ class RecorderService : IRecorderService.Stub() {
                 note(e)
             }
             runCatching { output.close() }
+            runCatching { screen?.close() }
             Log.i(TAG, "recorder: ended reason=$reason frames=$frames saved=$saved lowestMb=$lowestMb")
             phase = if (saved) "done" else "failed"
             latch.countDown()
@@ -177,6 +203,9 @@ class RecorderService : IRecorderService.Stub() {
             }
             failures = 0
             try {
+                // A grab may complete after stopCapture() acknowledges the request. Discard it:
+                // the normal toolbar can already be visible while the encoder drains older frames.
+                if (stopAsked) break
                 // DRM video on the screen makes the whole picture protected. It is never recorded.
                 if (shot.buffer.usage and HardwareBuffer.USAGE_PROTECTED_CONTENT != 0L) {
                     askStop("protected")
@@ -352,12 +381,14 @@ class RecorderService : IRecorderService.Stub() {
     }
 
     /** One display capture at a time, through the window manager. Reflection is resolved once. */
-    private class Screen {
+    private class Screen(private val excludedOverlay: SurfaceControl?) {
         private val windowManager: Any
         private val method: Method
         private val request: (Mailbox) -> Unit
         private val newApi: Boolean
-        private val waiter by lazy { Executors.newCachedThreadPool { Thread(it, "recorder-wait").apply { isDaemon = true } } }
+        val excludesOverlay: Boolean
+        private val waiterDelegate = lazy { Executors.newCachedThreadPool { Thread(it, "recorder-wait").apply { isDaemon = true } } }
+        private val waiter by waiterDelegate
 
         init {
             val binder = Class.forName("android.os.ServiceManager")
@@ -366,9 +397,15 @@ class RecorderService : IRecorderService.Stub() {
                 .getMethod("asInterface", IBinder::class.java).invoke(null, binder)!!
             val modern = windowManager.javaClass.methods.firstOrNull { it.name == "screenCapture" && it.parameterCount == 2 }
             newApi = modern != null
+            excludesOverlay = !newApi && excludedOverlay != null
             method = modern ?: windowManager.javaClass.methods
                 .first { it.name == "captureDisplay" && it.parameterCount == 3 }
             request = if (newApi) callbackRequest() else listenerRequest()
+        }
+
+        fun close() {
+            if (waiterDelegate.isInitialized()) waiter.shutdownNow()
+            excludedOverlay?.release()
         }
 
         /** Null when [stop] became true while waiting. */
@@ -454,6 +491,10 @@ class RecorderService : IRecorderService.Stub() {
             val builder = builderClass.getDeclaredConstructor().apply { isAccessible = true }.newInstance()
             // Allow protected content stays off, so DRM video is never recorded.
             builderClass.methods.first { it.name == "setCaptureSecureLayers" }.invoke(builder, true)
+            excludedOverlay?.let { surface ->
+                builderClass.methods.first { it.name == "setExcludeLayers" }
+                    .invoke(builder, arrayOf(surface) as Any)
+            }
             val args = builderClass.methods.first { it.name == "build" && it.parameterCount == 0 }.invoke(builder)
             val create = screenCapture.getDeclaredMethod("createSyncCaptureListener").apply { isAccessible = true }
             var getBuffer: Method? = null

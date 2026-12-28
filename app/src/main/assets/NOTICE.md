@@ -17,6 +17,8 @@ private image/video rename, confirmed deletion and copy-to-gallery export;
 preview 2: compact equal controls, recording Stop mode, Home Start/Stop,
 one-second screenshot default, consistent section styling and badge-free channels;
 preview 3: direct X close control without opening the app;
+0.1.0: separate Gallery, simplified Home, uniform Settings headings and
+app-owned recording-layer exclusion with fail-closed hidden-control fallback;
 separate release/source packaging, tests and update-feed isolation. See source
 and the audit results for the precise tested behavior and limitations.
 

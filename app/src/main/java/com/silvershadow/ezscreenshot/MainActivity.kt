@@ -129,6 +129,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -228,7 +229,7 @@ class MainActivity : ComponentActivity() {
 
 /** Time to switch to the app you want to capture. */
 
-private enum class Screen { Home, Settings }
+private enum class Screen { Home, Gallery, Settings }
 
 @Composable
 private fun App(refreshKey: Int, theme: ThemeMode, settingsRequest: Int, onTheme: (ThemeMode) -> Unit, onChanged: () -> Unit) {
@@ -243,7 +244,8 @@ private fun App(refreshKey: Int, theme: ThemeMode, settingsRequest: Int, onTheme
     LaunchedEffect(refreshKey) { Updates.checkIfDue(context) }
     Crossfade(targetState = screen, label = "screen") { s ->
         when (s) {
-            Screen.Home -> HomeScreen(refreshKey, onChanged, onSettings = { screen = Screen.Settings })
+            Screen.Home -> HomeScreen(refreshKey, onChanged, onSettings = { screen = Screen.Settings }, onGallery = { screen = Screen.Gallery })
+            Screen.Gallery -> GalleryScreen(onBack = { screen = Screen.Home })
             Screen.Settings -> SettingsScreen(refreshKey, theme, onTheme, onChanged, onBack = { screen = Screen.Home })
         }
     }
@@ -253,14 +255,12 @@ private fun App(refreshKey: Int, theme: ThemeMode, settingsRequest: Int, onTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeScreen(refreshKey: Int, onChanged: () -> Unit, onSettings: () -> Unit) {
+private fun HomeScreen(refreshKey: Int, onChanged: () -> Unit, onSettings: () -> Unit, onGallery: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     var showHelp by remember { mutableStateOf(false) }
     var showReport by rememberSaveable { mutableStateOf(false) }
-    var viewerStart by remember { mutableStateOf<Int?>(null) }
-    val captures = rememberCaptureItems(context)
     if (showReport) {
         ReportScreen(onDismiss = { showReport = false })
         return
@@ -296,6 +296,9 @@ private fun HomeScreen(refreshKey: Int, onChanged: () -> Unit, onSettings: () ->
                 TopAppBar(
                     title = { Text(stringResource(R.string.app_name), fontWeight = FontWeight.SemiBold) },
                     actions = {
+                        IconButton(onClick = onGallery) {
+                            Icon(painterResource(R.drawable.ic_gallery), stringResource(R.string.gallery))
+                        }
                         IconButton(onClick = onSettings) {
                             Icon(Icons.Default.Settings, stringResource(R.string.settings))
                         }
@@ -332,21 +335,16 @@ private fun HomeScreen(refreshKey: Int, onChanged: () -> Unit, onSettings: () ->
 
                 FloatingControls(onChanged)
 
-                if (HelperAccess.method == HelperAccess.Method.Standard) StandardCaptureCard()
+                if (HelperAccess.method == HelperAccess.Method.Standard) {
+                    Text(stringResource(R.string.standard_title), Modifier.padding(top = 16.dp))
+                    TextButton(onClick = { showHelp = true }) { Text(stringResource(R.string.settings_how_it_works)) }
+                }
                 else WatcherCard(
                     status = status,
                     watcher = watcher,
                     enabled = enabled,
                     setupStepsLeft = HelperAccess.setupSteps(context, onChanged).count { !it.done },
-                    countdown = SnapClient.countdown,
                     onToggle = ::toggleWatcher,
-                    onCapture = {
-                        if (SnapClient.countdown == null) {
-                            SnapClient.snapLater(context, CaptureOptions.screenshotDelay(context))
-                        } else {
-                            SnapClient.cancelSnapLater()
-                        }
-                    },
                     onHelp = { showHelp = true },
                     onSetup = onSettings,
                     onFixAccess = {
@@ -359,32 +357,50 @@ private fun HomeScreen(refreshKey: Int, onChanged: () -> Unit, onSettings: () ->
                     onAllow = { HelperAccess.requestPermission() },
                 )
 
-                RecentCaptures(
-                    captures = captures,
-                    onOpen = { viewerStart = it },
-                    onHelp = { showHelp = true },
-                    onMessage = { message -> scope.launch { snackbar.showSnackbar(message) } },
-                )
-
                 Spacer(Modifier.height(20.dp))
             }
         }
 
-        val start = viewerStart
-        if (start != null && captures.isNotEmpty()) {
-            CaptureViewer(
-                captures = captures,
-                initialIndex = start.coerceIn(0, captures.lastIndex),
-                onDismiss = { viewerStart = null },
-                onDeleted = { message ->
-                    viewerStart = null
-                    scope.launch { snackbar.showSnackbar(message) }
-                },
-            )
-        }
     }
 
     if (showHelp) HelpDialog(unsupported = unsupported, onDismiss = { showHelp = false })
+}
+
+/** Media observers and thumbnail work exist only while Gallery is open, not on idle Home. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun GalleryScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val captures = rememberCaptureItems(context)
+    val scope = rememberCoroutineScope()
+    val snackbar = remember { SnackbarHostState() }
+    var viewerStart by remember { mutableStateOf<Int?>(null) }
+    var showHelp by remember { mutableStateOf(false) }
+    BackHandler(onBack = onBack)
+    Box(Modifier.fillMaxSize()) {
+        Scaffold(
+            snackbarHost = { SnackbarHost(snackbar) },
+            topBar = {
+                TopAppBar(title = { Text(stringResource(R.string.gallery)) }, navigationIcon = {
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
+                }, colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background))
+            },
+            containerColor = MaterialTheme.colorScheme.background,
+        ) { padding ->
+            Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+                RecentCaptures(captures = captures, onOpen = { viewerStart = it },
+                    onHelp = { showHelp = true }, onMessage = { message -> scope.launch { snackbar.showSnackbar(message) } })
+                Spacer(Modifier.height(20.dp))
+            }
+        }
+        viewerStart?.let { start ->
+            if (captures.isNotEmpty()) CaptureViewer(captures = captures,
+                initialIndex = start.coerceIn(0, captures.lastIndex), onDismiss = { viewerStart = null },
+                onDeleted = { message -> viewerStart = null; scope.launch { snackbar.showSnackbar(message) } })
+        }
+    }
+    if (showHelp) HelpDialog(unsupported = Build.VERSION.SDK_INT < 34 && HelperAccess.method != HelperAccess.Method.Standard,
+        onDismiss = { showHelp = false })
 }
 
 @Composable
@@ -441,9 +457,7 @@ private fun WatcherCard(
     watcher: LogcatWatcher.State,
     enabled: Boolean,
     setupStepsLeft: Int,
-    countdown: Int?,
     onToggle: () -> Unit,
-    onCapture: () -> Unit,
     onHelp: () -> Unit,
     onSetup: () -> Unit,
     onFixAccess: () -> Unit,
@@ -551,34 +565,6 @@ private fun WatcherCard(
             }
         }
 
-        // Without Shizuku or Android 14 a capture cannot work, and the card above already says why.
-        if (ready && !unsupported) {
-            OutlinedButton(
-                onClick = onCapture,
-                modifier = Modifier.padding(top = 12.dp).fillMaxWidth().heightIn(min = 52.dp),
-                shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-            ) {
-                Text(
-                    if (countdown == null) {
-                        stringResource(R.string.action_capture_delayed, CaptureOptions.screenshotDelay(context))
-                    } else {
-                        stringResource(R.string.capture_countdown, countdown)
-                    },
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-            Text(
-                stringResource(if (countdown == null) R.string.capture_delay_hint else R.string.capture_countdown_hint),
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                textAlign = TextAlign.Center,
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (Recorder.supported()) RecordButton(ready)
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
@@ -1632,7 +1618,7 @@ private fun SettingsScreen(refreshKey: Int, theme: ThemeMode, onTheme: (ThemeMod
                 .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            if (Recorder.state != Recorder.State.Idle) RecordButton(ready = true)
+            if (Recorder.state != Recorder.State.Idle) SettingsSection(stringResource(R.string.active_recording)) { RecordButton(ready = true) }
             CaptureMethodPanel(onChanged)
             SetupSection(HelperAccess.setupSteps(context, onChanged))
 
@@ -1964,7 +1950,7 @@ private fun FoldingSection(
                 Spacer(Modifier.width(12.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                SettingsHeading(title)
                 Text(detail, fontSize = 14.sp)
             }
             Icon(
@@ -1987,7 +1973,7 @@ private fun SettingsSection(title: String, content: @Composable () -> Unit) {
         shape = RoundedCornerShape(16.dp),
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            SettingsHeading(title)
             Spacer(Modifier.height(4.dp))
             content()
         }

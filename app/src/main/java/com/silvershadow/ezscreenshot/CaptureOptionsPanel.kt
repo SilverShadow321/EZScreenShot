@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -35,7 +36,7 @@ internal fun CaptureMethodPanel(onChanged: () -> Unit) {
     val context = LocalContext.current
     ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.capture_method), fontWeight = FontWeight.SemiBold)
+            SettingsHeading(stringResource(R.string.capture_method))
             HelperAccess.Method.entries.forEach { method ->
                 val title = when (method) {
                     HelperAccess.Method.Standard -> R.string.standard_title
@@ -51,28 +52,6 @@ internal fun CaptureMethodPanel(onChanged: () -> Unit) {
                 }
             }
             Text(stringResource(R.string.capture_method_hint), style = MaterialTheme.typography.bodySmall)
-        }
-    }
-}
-
-@Composable
-internal fun StandardCaptureCard() {
-    val context = LocalContext.current
-    val left = SnapClient.countdown
-    ElevatedCard(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.standard_title), fontWeight = FontWeight.SemiBold)
-            Text(stringResource(R.string.standard_detail))
-            Button(onClick = {
-                if (left != null) SnapClient.cancelSnapLater()
-                else if (!StandardCaptureService.ready) CaptureConsentActivity.request(context, "screenshot")
-                else SnapClient.snapLater(context, CaptureOptions.screenshotDelay(context), "manual")
-            }, enabled = !SnapClient.capturing && (!SnapClient.timerRunning || left != null)) {
-                Text(if (left != null) stringResource(R.string.floating_cancel, left) else stringResource(R.string.floating_take))
-            }
-            if (StandardCaptureService.ready) OutlinedButton(onClick = { StandardCaptureService.stop(context) }) {
-                Text(stringResource(R.string.standard_stop))
-            }
         }
     }
 }
@@ -125,7 +104,7 @@ internal fun CaptureOptionsPanel(onChanged: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         ElevatedCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(stringResource(R.string.timer_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                SettingsHeading(stringResource(R.string.timer_title))
                 PreferenceSlider(stringResource(R.string.timer_screenshot), shot, 0, 60,
                     stringResource(R.string.timer_seconds_short, shot), changed = {
                         shot = it; CaptureOptions.setScreenshotDelay(context, it); onChanged()
@@ -139,7 +118,7 @@ internal fun CaptureOptionsPanel(onChanged: () -> Unit) {
         }
         ElevatedCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(stringResource(R.string.floating_appearance), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                SettingsHeading(stringResource(R.string.floating_appearance))
                 PreferenceSlider(stringResource(R.string.opacity_label), opacity, 20, 100,
                     stringResource(R.string.percent_short, opacity), changed = { opacity = it }, finished = {
                         CaptureOptions.setOpacity(context, opacity / 100f); FloatingCaptureService.refresh(); onChanged()
@@ -151,6 +130,12 @@ internal fun CaptureOptionsPanel(onChanged: () -> Unit) {
             }
         }
     }
+}
+
+/** One consistent, accessible section-heading style throughout Settings. */
+@Composable
+internal fun SettingsHeading(title: String) {
+    Text(title, Modifier.semantics { heading() }, fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold)
 }
 
 /** Classic thin Android track/round thumb with readable value and equal 48dp step targets. */

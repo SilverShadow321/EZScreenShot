@@ -45,6 +45,9 @@ object Recorder {
     internal var cancelRequested = false
         private set
 
+    /** Capture-stop acknowledgement survives closing/reopening the floating service during saving. */
+    internal var captureStopped = false
+
     /** Starts the countdown and then the recording. Problems are reported by notification. */
     fun start(context: Context) {
         if (state != State.Idle) return
@@ -62,6 +65,7 @@ object Recorder {
             return
         }
         cancelRequested = false
+        captureStopped = false
         update(app, State.Countdown(CaptureOptions.recordDelay(app)))
         try {
             app.startForegroundService(Intent(app, RecordService::class.java))
@@ -75,12 +79,14 @@ object Recorder {
     /** Cancels a countdown, or ends the recording and saves the video. */
     fun stop(context: Context) {
         if (state == State.Idle) return
+        FloatingCaptureService.hideStopImmediately()
         val service = RecordService.instance
         if (service != null) service.requestStop("user") else cancelRequested = true
     }
 
     /** Main thread only. The tile follows when the kind of state changes. */
     internal fun update(context: Context, next: State) {
+        if (next == State.Idle) captureStopped = false
         val changed = next::class != state::class
         state = next
         FloatingCaptureService.stateChanged()

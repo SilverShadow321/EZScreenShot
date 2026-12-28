@@ -219,23 +219,6 @@ fun ReportScreen(onDismiss: () -> Unit) {
                 // Side by side; wraps on narrow screens or with large text.
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (logging) {
-                        // Here as well as on Home, so the test needs no trip out of this page.
-                        val left = SnapClient.countdown
-                        Button(onClick = {
-                            if (left == null) {
-                                SnapClient.snapLater(context, CaptureOptions.screenshotDelay(context))
-                            } else {
-                                SnapClient.cancelSnapLater()
-                            }
-                        }) {
-                            Text(
-                                if (left == null) {
-                                    stringResource(R.string.action_capture_delayed, CaptureOptions.screenshotDelay(context))
-                                } else {
-                                    stringResource(R.string.capture_countdown, left)
-                                },
-                            )
-                        }
                         OutlinedButton(onClick = {
                             Diagnostics.stop(context)
                             logging = false

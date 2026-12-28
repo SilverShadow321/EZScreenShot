@@ -37,6 +37,8 @@ class FloatingCaptureService : Service() {
     private var screenOn = true
     private var captureHidden = 0
     private var compact = false
+    private var stopSurface: RecordingStopView? = null
+    private var recordingHidden = false
     private val screenEvents = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             screenOn = intent.action != Intent.ACTION_SCREEN_OFF
@@ -88,6 +90,7 @@ class FloatingCaptureService : Service() {
                 stop(this@FloatingCaptureService)
         }
         recordButton.setOnClickListener {
+            if (Recorder.state != Recorder.State.Idle) return@setOnClickListener
             if (!Recorder.supported()) Toast.makeText(this, R.string.recording_advanced_only, Toast.LENGTH_LONG).show()
             else if (Recorder.state == Recorder.State.Idle) Recorder.start(this) else Recorder.stop(this)
         }
@@ -105,6 +108,7 @@ class FloatingCaptureService : Service() {
         var startX = 0; var startY = 0; var downX = 0f; var downY = 0f; var moved = false
         val slop = ViewConfiguration.get(this).scaledTouchSlop
         val drag = View.OnTouchListener { view, event ->
+            if (!view.isEnabled) return@OnTouchListener true
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     startX = layout.x; startY = layout.y; downX = event.rawX; downY = event.rawY; moved = false; true
@@ -176,14 +180,30 @@ class FloatingCaptureService : Service() {
             (layout.y - b[1]).toFloat() / (b[3] - b[1]).coerceAtLeast(1))
     }
     private fun applyAppearance() {
-        root.alpha = if (compact) .5f else CaptureOptions.opacity(this)
+        root.alpha = if (compact) 1f else CaptureOptions.opacity(this)
+        root.elevation = if (compact) 0f else dp(6).toFloat()
         button.visibility = if (compact) View.GONE else View.VISIBLE
+        recordButton.visibility = if (compact) View.GONE else View.VISIBLE
         settingsButton.visibility = if (compact) View.GONE else View.VISIBLE
         closeButton.visibility = if (compact) View.GONE else View.VISIBLE
         root.setPadding(if (compact) 0 else dp(4), if (compact) 0 else dp(4), if (compact) 0 else dp(4), if (compact) 0 else dp(4))
-        root.background = GradientDrawable().apply {
-            setColor(if (compact) Color.rgb(221, 235, 250) else Color.rgb(25, 61, 98))
+        root.background = if (compact) null else GradientDrawable().apply {
+            setColor(Color.rgb(25, 61, 98))
             cornerRadius = dp(28).toFloat()
+        }
+        if (compact && stopSurface == null) {
+            recordingHidden = false
+            stopSurface = RecordingStopView(this) {
+                if (compact && Recorder.state != Recorder.State.Idle) hideUnprotectedRecordingControl()
+            }.apply {
+                layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+                setOnClickListener { Recorder.stop(this@FloatingCaptureService) }
+                root.addView(this)
+            }
+        } else if (!compact) {
+            stopSurface?.let { root.removeView(it) }
+            stopSurface = null
+            recordingHidden = false
         }
         val size = if (compact) FloatingGeometry.STOP_BUTTON else FloatingGeometry.buttonSize(CaptureOptions.scale(this))
         listOf(button, recordButton, settingsButton, closeButton).forEach { view ->
@@ -194,17 +214,30 @@ class FloatingCaptureService : Service() {
     }
     private fun updateVisibility() {
         if (attached) root.visibility = if (screenOn && !getSystemService(KeyguardManager::class.java).isKeyguardLocked &&
-            captureHidden == 0 && !SnapClient.floatingPending && !SnapClient.capturing) View.VISIBLE else View.INVISIBLE
+            !recordingHidden && captureHidden == 0 && !SnapClient.floatingPending && !SnapClient.capturing) View.VISIBLE else View.INVISIBLE
+    }
+    private fun hideUnprotectedRecordingControl() {
+        if (!recordingHidden) {
+            recordingHidden = true
+            updateVisibility()
+            Diagnostics.log(this, "record overlay hidden: layer exclusion unavailable or surface replaced")
+        }
     }
     private fun renderState() {
         if (!attached) return
         val recording = Recorder.state != Recorder.State.Idle
-        val changed = compact != recording
-        compact = recording
+        val nextCompact = recording && !Recorder.captureStopped
+        val changed = compact != nextCompact
+        compact = nextCompact
         button.alpha = if (!recording) 1f else .4f
-        recordButton.setImageResource(if (recording) R.drawable.ic_floating_stop else R.drawable.ic_floating_video)
-        recordButton.contentDescription = getString(if (recording) R.string.rec_stop else R.string.rec_start)
-        recordButton.alpha = if (Recorder.supported()) 1f else .3f
+        button.isEnabled = !recording
+        settingsButton.isEnabled = true
+        settingsButton.alpha = 1f
+        recordButton.isEnabled = !recording
+        recordButton.setImageResource(R.drawable.ic_floating_video)
+        recordButton.contentDescription = getString(R.string.rec_start)
+        recordButton.alpha = if (!recording && Recorder.supported()) 1f else .3f
+        closeButton.isEnabled = true
         if (!Recorder.supported()) recordButton.contentDescription = getString(R.string.recording_advanced_only)
         if (changed) applyAppearance()
         updateVisibility()
@@ -240,11 +273,39 @@ class FloatingCaptureService : Service() {
             if (HelperAccess.method == HelperAccess.Method.Standard) StandardCaptureService.stop(context)
         }
         fun refresh() { live?.applyAppearance() }
+        fun recordingControlHidden() = live?.recordingHidden == true
+        /** Hide Stop on the tap itself, before any Binder or file work. Main thread only. */
+        fun hideStopImmediately() {
+            live?.let { if (it.compact) { it.recordingHidden = true; it.updateVisibility() } }
+        }
+        /** Only after helper acknowledgement: capture controls stay disabled; Settings and X work. */
+        fun captureHasStopped() {
+            Recorder.captureStopped = true
+            live?.renderState()
+        }
         /** Main-thread event dispatch, independent of an Activity's Compose frame clock. */
         fun stateChanged() { live?.renderState() }
         /** Let the compositor replace the full toolbar before the first encoded frame. */
         suspend fun settleRecordingLayout() {
             if (live != null) { live?.renderState(); delay(180) }
+        }
+        /** Wait only at recording start, not once per encoded frame. Do not release this View-owned handle. */
+        suspend fun recordingLayer(): SurfaceControl? {
+            repeat(50) {
+                val current = live ?: return null
+                current.stopSurface?.layer()?.let { return it }
+                delay(20)
+            }
+            return null
+        }
+        suspend fun confirmRecordingExclusion(surface: SurfaceControl?, confirmed: Boolean) {
+            live?.let { current ->
+                if (surface != null && confirmed && current.stopSurface?.confirmExclusion(surface) == true) {
+                    Diagnostics.log(current, "record overlay layer excluded")
+                } else current.hideUnprotectedRecordingControl()
+            }
+            // Also settle a fail-closed hide before the helper can encode its first frame.
+            delay(180)
         }
         suspend fun hideForCapture() {
             withContext(Dispatchers.Main) { live?.let { it.captureHidden++; it.updateVisibility() } }

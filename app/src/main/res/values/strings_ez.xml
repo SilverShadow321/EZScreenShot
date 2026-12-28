@@ -1,7 +1,11 @@
 <resources>
+    <string name="gallery">Gallery</string>
+    <string name="active_recording">Active recording</string>
+    <string name="recording_stop_notification">The floating Stop control is hidden to keep this video clean. Stop recording from the notification or Quick Settings.</string>
+    <string name="recording_stop_notification_short">Floating control hidden · Stop here or in Quick Settings</string>
     <string name="standard_help_1">1. Choose Standard Android in Settings. No debugging or Shizuku is required.</string>
-    <string name="standard_help_2">2. Enable Floating mode or tap Take screenshot, then approve Android screen capture for this session.</string>
-    <string name="standard_help_3">3. Tap the camera, switch to your content during the timer, then find the image here. Protected content stays hidden. Automatic watching and video need an advanced helper.</string>
+    <string name="standard_help_2">2. Tap Start on Home, then approve Android screen capture for this session.</string>
+    <string name="standard_help_3">3. Tap the floating camera and switch to your content during the timer. Open Gallery using the top icon to view the image. Protected content stays hidden. Automatic watching and video need an advanced helper.</string>
     <string name="recording_advanced_only">Recording needs Android 14+ and the built-in helper or Shizuku capture method.</string>
     <string name="rename_capture">Rename</string>
     <string name="capture_name">Name</string>
@@ -30,7 +34,7 @@
     <string name="floating_title">Floating controls</string>
     <string name="floating_start_short">Start</string>
     <string name="floating_stop_short">Stop</string>
-    <string name="floating_hint">Tap Start on the main screen to show the floating controls. Drag any icon to move. Camera: hide, wait for your timer (1 second by default), capture and return. Video: start recording; the panel becomes a round Stop button at the top right, which may appear in the recording. Gear: return to the app. X: close controls without opening the app. Cancel screenshot timers in the notification. Advanced recording requires a helper. Some apps block overlays: use Quick Settings there.</string>
+    <string name="floating_hint">Tap Start on Home to show the floating controls. Drag any icon to move. Camera: hide, wait for your timer (1 second by default), capture and return. Video: start recording; the round Stop layer is excluded from capture on supported backends. If exclusion is unavailable or its surface changes, the control hides; stop from the notification or Quick Settings. Gear: return to Home. X: close controls without opening the app. Open Gallery using the top icon to view saved images and videos. Advanced recording requires a helper. Some apps block overlays: use Quick Settings there.</string>
     <string name="floating_on">Floating mode</string>
     <string name="floating_off">Settings mode</string>
     <string name="floating_settings">Open EZ ScreenShot</string>

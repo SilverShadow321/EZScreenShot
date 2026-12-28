@@ -24,11 +24,13 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
 /** Foreground service that runs one recording: countdown, helper, progress and the saved file. */
@@ -58,6 +60,7 @@ class RecordService : Service() {
     private var countingDown = false
     /** Why the app itself asked to stop ("user" or "screen_off"), or null. */
     private var stopRequest: String? = null
+    private val stopSignal = Channel<Unit>(Channel.CONFLATED)
 
     private val screenOff = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = requestStop("screen_off")
@@ -99,6 +102,8 @@ class RecordService : Service() {
     fun requestStop(why: String) {
         if (job?.isActive != true || stopRequest != null) return
         stopRequest = why
+        FloatingCaptureService.hideStopImmediately()
+        stopSignal.trySend(Unit)
         if (countingDown) {
             job?.cancel()
         } else {
@@ -141,9 +146,19 @@ class RecordService : Service() {
                 val descriptor = video!!.descriptor
                 Diagnostics.log(this, "record start fps=$fps")
                 FloatingCaptureService.settleRecordingLayout()
-                withContext(Dispatchers.IO) { service.start(descriptor, fps, Recorder.MAX_SECONDS) }
-                started = true
-                follow(link) { status = it }
+                val overlay = FloatingCaptureService.recordingLayer()
+                val excluded = try {
+                    withContext(Dispatchers.IO) { service.excludeOverlay(overlay) }
+                } catch (e: Exception) {
+                    Diagnostics.log(this, "record exclusion unsupported: ${e.javaClass.simpleName}")
+                    false // Older/OEM helpers must hide the overlay, never silently capture it.
+                }
+                FloatingCaptureService.confirmRecordingExclusion(overlay, excluded)
+                if (stopRequest == null) {
+                    withContext(Dispatchers.IO) { service.start(descriptor, fps, Recorder.MAX_SECONDS) }
+                    started = true
+                    follow(link) { status = it }
+                }
             }
         } catch (e: TimeoutCancellationException) {
             failure = getString(HelperAccess.text(R.string.rec_error_connect))
@@ -167,11 +182,17 @@ class RecordService : Service() {
         while (true) {
             val service = link.service ?: throw android.os.DeadObjectException()
             if (stopRequest != null && !stopSent) {
-                withContext(Dispatchers.IO) { service.stop() }
+                val acknowledged = withContext(Dispatchers.IO) {
+                    // Older running helpers do not implement transaction 6: wait for their
+                    // non-recording status instead of risking toolbar pixels in the last frame.
+                    try { service.stopCapture() } catch (_: android.os.RemoteException) { service.stop(); false }
+                }
                 stopSent = true
+                if (acknowledged) FloatingCaptureService.captureHasStopped()
             }
             val status = withContext(Dispatchers.IO) { parse(service.status()) }
             report(status)
+            if (status.phase == "finishing" || status.ended) FloatingCaptureService.captureHasStopped()
             if (status.ended) return
             // The helper ends at the time limit by itself; far past it, something is stuck.
             if (status.elapsedMs > (Recorder.MAX_SECONDS + 30) * 1000L) {
@@ -189,7 +210,7 @@ class RecordService : Service() {
                     notifyOngoing(getString(R.string.rec_recording, clock(seconds), clock(Recorder.MAX_SECONDS)))
                 }
             }
-            delay(POLL_MS)
+            withTimeoutOrNull(POLL_MS) { stopSignal.receive() }
         }
     }
 
@@ -357,6 +378,7 @@ class RecordService : Service() {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+        if (FloatingCaptureService.recordingControlHidden()) builder.setSubText(getString(R.string.recording_stop_notification_short))
         if (Recorder.state != Recorder.State.Finishing) {
             builder.addAction(Notification.Action.Builder(null, getString(R.string.rec_stop), stop).build())
         }

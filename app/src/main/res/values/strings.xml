@@ -7,7 +7,7 @@
     <string name="watcher_title_off">Watching is off</string>
     <string name="watcher_title_blocked">Waiting for Shizuku</string>
     <string name="watcher_title_starting">Starting…</string>
-    <string name="watcher_body_on">Take a screenshot in any protected app. It\'s saved here.</string>
+    <string name="watcher_body_on">Take a screenshot in any protected app. Find saved media in Gallery.</string>
     <string name="watcher_body_off">Turn it on, then take a screenshot in any protected app.</string>
     <string name="watcher_body_shizuku">Watching is switched on, but Shizuku has stopped. Start Shizuku and watching begins by itself.</string>
     <string name="watcher_body_permission">Watching is switched on, but Shizuku needs your permission. Allow it and watching begins by itself.</string>
@@ -98,7 +98,7 @@
     <string name="help_title">How it works</string>
     <string name="help_step_1">1. Start Shizuku and allow EZ ScreenShot.</string>
     <string name="help_step_2">2. Turn on watching.</string>
-    <string name="help_step_3">3. Press your normal screenshot buttons in a protected app. The capture lands here.</string>
+    <string name="help_step_3">3. Press your normal screenshot buttons in a protected app, or use the floating camera. Find saved media in Gallery using the top icon on Home.</string>
     <string name="help_close">Got it</string>
     <string name="triggers_detail">The watcher detects your normal screenshot action (power + volume down, three-finger swipe, etc.) and checks if the foreground app blocks screenshots. Only then does it capture.</string>
     <string name="about_more_apps">More apps</string>
@@ -133,9 +133,9 @@
     <string name="report_problem_error">I got an error message</string>
     <string name="report_problem_unwanted">It took a picture I didn\'t ask for</string>
     <string name="report_problem_other">Something else, or just feedback</string>
-    <string name="report_steps_black">1. Tap Start logging below.\n2. Open the app that gives a black picture and take a screenshot the way you normally do.\n3. Come back here, tap Capture in 5 seconds, return to the same screen and wait.\n4. Look at both pictures and write below which one was black.\n5. Turn on Include app names if you are fine with sharing the app\'s name, then send the report.</string>
-    <string name="report_steps_nothing">1. Check that the home screen says Watching is on.\n2. Tap Start logging below.\n3. Open the app and press power + volume down.\n4. If you normally swipe or use another way, do that too.\n5. Come back here, tap Capture in 5 seconds, return to the same screen and wait.\n6. Come back here and send the report.</string>
-    <string name="report_steps_error">1. Tap Start logging below.\n2. Do the same thing again until the error appears.\n3. Come back here, tap Capture in 5 seconds, return to the same screen and wait.\n4. Come back here and send the report. The error text is included.</string>
+    <string name="report_steps_black">1. Tap Start logging below.\n2. Open the app that gives a black picture and take a screenshot the way you normally do.\n3. Use the floating camera to capture the same screen. Enable the controls from Home first if needed.\n4. Look at both pictures in Gallery and write below which one was black.\n5. Turn on Include app names if you are fine with sharing the app\'s name, then send the report.</string>
+    <string name="report_steps_nothing">1. Check that Home says Watching is on.\n2. Tap Start logging below.\n3. Open the app and press power + volume down.\n4. If you normally swipe or use another way, do that too.\n5. Use the floating camera on the same screen.\n6. Come back here and send the report.</string>
+    <string name="report_steps_error">1. Tap Start logging below.\n2. Do the same thing again until the error appears.\n3. Use the floating camera to capture the same screen.\n4. Come back here and send the report. The error text is included.</string>
     <string name="report_steps_unwanted">1. Tap Start logging below.\n2. Use your phone as you did when it happened, without taking screenshots yourself.\n3. When an unwanted picture appears, come back here.\n4. Write below what you were doing, then send the report.</string>
     <string name="report_steps_other">For feedback or an idea, write it below and send. Logging is not needed.\n\nFor a problem, tap Start logging below, make it happen again, then come back here and send the report.</string>
     <string name="report_note">Tell us more (optional)</string>
@@ -143,7 +143,7 @@
     <string name="report_names_detail">Shows which apps you captured. When off, they appear as app1, app2.</string>
     <string name="report_preview">What will be sent</string>
     <string name="logging_off_title">Logging is off</string>
-    <string name="logging_off_body">Nothing is being recorded. Start it before you repeat the problem. The Capture in 5 seconds button appears here once logging is on.</string>
+    <string name="logging_off_body">Nothing is being recorded. Start logging before repeating the problem, then use the floating controls.</string>
     <string name="logging_on_title">Logging is on</string>
     <string name="logging_on_body">Repeat the problem now, following the steps above. Please avoid screens with private details. Logging stays on until you stop it.</string>
     <string name="action_start_logging">Start logging</string>
