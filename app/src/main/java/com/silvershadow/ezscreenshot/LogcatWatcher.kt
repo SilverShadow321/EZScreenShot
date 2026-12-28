@@ -215,7 +215,7 @@ class LogcatWatcher : Service() {
     private fun buildNotification(): Notification {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, getString(R.string.channel_watcher), NotificationManager.IMPORTANCE_LOW),
+            AppNotifications.channel(this, CHANNEL_ID, getString(R.string.channel_watcher), NotificationManager.IMPORTANCE_LOW),
         )
         val status = SnapClient.status()
         val (title, text, tapIntent) = when {
@@ -234,7 +234,7 @@ class LogcatWatcher : Service() {
             PendingIntent.FLAG_IMMUTABLE,
         )
         val open = PendingIntent.getActivity(this, 0, tapIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        return Notification.Builder(this, CHANNEL_ID)
+        return AppNotifications.builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_watch)
             .setContentTitle(title)
             .setContentText(text)

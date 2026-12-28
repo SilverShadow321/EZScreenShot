@@ -134,10 +134,10 @@ class PairingService : Service() {
     private fun builder(title: Int, text: Int?): Notification.Builder {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             // High importance: the code has to be typed while Android's pairing window is still open.
-            NotificationChannel(CHANNEL, getString(R.string.access_channel), NotificationManager.IMPORTANCE_HIGH),
+            AppNotifications.channel(this, CHANNEL, getString(R.string.access_channel), NotificationManager.IMPORTANCE_HIGH),
         )
         val open = PendingIntent.getActivity(this, 0, Intent(this, ConnectActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        return Notification.Builder(this, CHANNEL)
+        return AppNotifications.builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_snap)
             .setContentTitle(getString(title))
             .setContentIntent(open)

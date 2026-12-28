@@ -13,7 +13,7 @@
     <string name="watcher_body_permission">Watching is switched on, but Shizuku needs your permission. Allow it and watching begins by itself.</string>
     <string name="watcher_body_starting">Connecting to Shizuku.</string>
     <string name="shizuku_detail_needed">Needed to take captures</string>
-    <string name="action_capture_delayed">Capture in %1$d seconds</string>
+    <string name="action_capture_delayed">Capture in %1$d s</string>
     <string name="capture_delay_hint">Gives you time to switch apps.</string>
     <string name="capture_countdown">Capturing in %1$d. Tap to cancel</string>
     <string name="capture_countdown_hint">Switch to the app you want to capture.</string>

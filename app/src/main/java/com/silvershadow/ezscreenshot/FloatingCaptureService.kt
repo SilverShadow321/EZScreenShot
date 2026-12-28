@@ -35,6 +35,7 @@ class FloatingCaptureService : Service() {
     private var attached = false
     private var screenOn = true
     private var captureHidden = 0
+    private var compact = false
     private val screenEvents = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             screenOn = intent.action != Intent.ACTION_SCREEN_OFF
@@ -50,10 +51,10 @@ class FloatingCaptureService : Service() {
         live = this
         manager = getSystemService(WindowManager::class.java)
         val notifications = getSystemService(NotificationManager::class.java)
-        notifications.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.floating_channel), NotificationManager.IMPORTANCE_LOW))
+        notifications.createNotificationChannel(AppNotifications.channel(this, CHANNEL, getString(R.string.floating_channel), NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(this, 41, settingsIntent(this), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val stop = PendingIntent.getService(this, 41, Intent(this, FloatingCaptureService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
-        startForeground(41, Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_snap)
+        startForeground(41, AppNotifications.builder(this, CHANNEL).setSmallIcon(R.drawable.ic_snap)
             .setContentTitle(getString(R.string.app_name)).setContentText(getString(R.string.floating_notification))
             .setContentIntent(open).addAction(Notification.Action.Builder(null, getString(R.string.floating_stop), stop).build())
             .setOngoing(true).setVisibility(Notification.VISIBILITY_SECRET).build())
@@ -61,7 +62,7 @@ class FloatingCaptureService : Service() {
         root = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(6), dp(4), dp(6), dp(4))
+            setPadding(dp(4), dp(4), dp(4), dp(4))
             elevation = dp(6).toFloat()
             background = GradientDrawable().apply { setColor(Color.rgb(25, 61, 98)); cornerRadius = dp(28).toFloat() }
         }
@@ -69,10 +70,10 @@ class FloatingCaptureService : Service() {
             setImageResource(drawable); contentDescription = getString(description)
             setBackgroundColor(Color.TRANSPARENT); scaleType = ImageView.ScaleType.CENTER_INSIDE
             layoutParams = LinearLayout.LayoutParams(dp(size), dp(size))
-            setPadding(dp(10), dp(10), dp(10), dp(10)); isClickable = true; isFocusable = true
+            setPadding(dp(12), dp(12), dp(12), dp(12)); isClickable = true; isFocusable = true
         }
-        button = icon(R.drawable.ic_floating_camera, R.string.floating_take, 72)
-        recordButton = icon(R.drawable.ic_floating_video, R.string.rec_start, 56)
+        button = icon(R.drawable.ic_floating_camera, R.string.floating_take, 48)
+        recordButton = icon(R.drawable.ic_floating_video, R.string.rec_start, 48)
         settingsButton = icon(R.drawable.ic_floating_settings, R.string.floating_settings, 48)
         root.addView(button)
         root.addView(recordButton)
@@ -107,14 +108,14 @@ class FloatingCaptureService : Service() {
                 MotionEvent.ACTION_MOVE -> {
                     val dx = event.rawX - downX; val dy = event.rawY - downY
                     if (abs(dx) > slop || abs(dy) > slop) moved = true
-                    if (moved) { layout.x = startX + dx.roundToInt(); layout.y = startY + dy.roundToInt(); clampAndMove() }
+                    if (moved && !compact) { layout.x = startX + dx.roundToInt(); layout.y = startY + dy.roundToInt(); clampAndMove() }
                     true
                 }
                 MotionEvent.ACTION_UP -> {
-                    if (moved) savePosition() else view.performClick()
+                    if (moved && !compact) savePosition() else if (!moved) view.performClick()
                     true
                 }
-                MotionEvent.ACTION_CANCEL -> { if (moved) savePosition(); true }
+                MotionEvent.ACTION_CANCEL -> { if (moved && !compact) savePosition(); true }
                 else -> false
             }
         }
@@ -126,7 +127,7 @@ class FloatingCaptureService : Service() {
                 addAction(Intent.ACTION_SCREEN_OFF); addAction(Intent.ACTION_SCREEN_ON); addAction(Intent.ACTION_USER_PRESENT)
             }, ContextCompat.RECEIVER_NOT_EXPORTED)
             renderState()
-            if (HelperAccess.method != HelperAccess.Method.Standard) connectScope.launch {
+            if (HelperAccess.method != HelperAccess.Method.Standard && Recorder.state == Recorder.State.Idle) connectScope.launch {
                 try { SnapClient.connect(applicationContext) } catch (e: CancellationException) { throw e } catch (_: Exception) { /* Next capture reports a useful error. */ }
             }
         } catch (_: Exception) {
@@ -150,6 +151,12 @@ class FloatingCaptureService : Service() {
             (metrics.bounds.height() - insets.bottom - root.measuredHeight - dp(6)).coerceAtLeast(insets.top + dp(6)))
     }
     private fun reposition() {
+        if (compact) {
+            val bounds = limits()
+            layout.x = bounds[2]; layout.y = bounds[1]
+            clampAndMove()
+            return
+        }
         val bounds = limits(); val (x, y) = CaptureOptions.position(this)
         layout.x = (bounds[0] + (bounds[2] - bounds[0]) * x).roundToInt()
         layout.y = (bounds[1] + (bounds[3] - bounds[1]) * y).roundToInt()
@@ -165,9 +172,17 @@ class FloatingCaptureService : Service() {
             (layout.y - b[1]).toFloat() / (b[3] - b[1]).coerceAtLeast(1))
     }
     private fun applyAppearance() {
-        root.alpha = CaptureOptions.opacity(this)
-        listOf(button to 72, recordButton to 56, settingsButton to 48).forEach { (view, size) ->
-            val pixels = (dp(size) * CaptureOptions.scale(this)).roundToInt().coerceAtLeast(dp(48))
+        root.alpha = if (compact) .5f else CaptureOptions.opacity(this)
+        button.visibility = if (compact) View.GONE else View.VISIBLE
+        settingsButton.visibility = if (compact) View.GONE else View.VISIBLE
+        root.setPadding(if (compact) 0 else dp(4), if (compact) 0 else dp(4), if (compact) 0 else dp(4), if (compact) 0 else dp(4))
+        root.background = GradientDrawable().apply {
+            setColor(if (compact) Color.rgb(221, 235, 250) else Color.rgb(25, 61, 98))
+            cornerRadius = dp(28).toFloat()
+        }
+        val size = if (compact) FloatingGeometry.STOP_BUTTON else FloatingGeometry.buttonSize(CaptureOptions.scale(this))
+        listOf(button, recordButton, settingsButton).forEach { view ->
+            val pixels = dp(size)
             view.layoutParams = LinearLayout.LayoutParams(pixels, pixels)
         }
         reposition()
@@ -179,11 +194,14 @@ class FloatingCaptureService : Service() {
     private fun renderState() {
         if (!attached) return
         val recording = Recorder.state != Recorder.State.Idle
+        val changed = compact != recording
+        compact = recording
         button.alpha = if (!recording) 1f else .4f
-        recordButton.setImageResource(if (recording) R.drawable.ic_floating_video_stop else R.drawable.ic_floating_video)
+        recordButton.setImageResource(if (recording) R.drawable.ic_floating_stop else R.drawable.ic_floating_video)
         recordButton.contentDescription = getString(if (recording) R.string.rec_stop else R.string.rec_start)
         recordButton.alpha = if (Recorder.supported()) 1f else .3f
         if (!Recorder.supported()) recordButton.contentDescription = getString(R.string.recording_advanced_only)
+        if (changed) applyAppearance()
         updateVisibility()
     }
     override fun onConfigurationChanged(newConfig: Configuration) { super.onConfigurationChanged(newConfig); if (attached) reposition() }
@@ -204,7 +222,7 @@ class FloatingCaptureService : Service() {
             get() = liveRef?.get()
             set(value) { liveRef = value?.let { java.lang.ref.WeakReference(it) } }
         private fun settingsIntent(context: Context) = Intent(context, MainActivity::class.java)
-            .setAction(MainActivity.OPEN_SETTINGS)
+            .setAction(MainActivity.OPEN_HOME)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         var running by mutableStateOf(false)
             private set
@@ -219,6 +237,10 @@ class FloatingCaptureService : Service() {
         fun refresh() { live?.applyAppearance() }
         /** Main-thread event dispatch, independent of an Activity's Compose frame clock. */
         fun stateChanged() { live?.renderState() }
+        /** Let the compositor replace the full toolbar before the first encoded frame. */
+        suspend fun settleRecordingLayout() {
+            if (live != null) { live?.renderState(); delay(180) }
+        }
         suspend fun hideForCapture() {
             withContext(Dispatchers.Main) { live?.let { it.captureHidden++; it.updateVisibility() } }
             delay(180) // Let the compositor remove our button before capturing.

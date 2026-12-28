@@ -21,20 +21,29 @@ Some apps hide overlays; the Quick Settings capture tile remains available.
 
 ## Floating controls
 
-In Settings, configure the capture method and switch to **Floating mode**.
+In Settings, configure the capture method, then tap **Start** on the main screen.
 Approve display-over-other-apps permission yourself when prompted.
 
 - Drag any icon to reposition the panel. Position is remembered across sessions.
-- Large camera: hide the panel, wait for the configured timer (default 2 s),
+- Three equally sized controls; default toolbar height is 56 dp (30% less than preview 1).
+- Camera: hide the panel, wait for the configured timer (default 1 s),
   take one screenshot, then restore the panel. Cancel via its notification.
-- Video camera: start an advanced recording; red-crossed camera: stop/cancel.
-  This control is disabled in Standard mode. Floating controls may appear in
-  recorded video; move them before starting if necessary.
-- Gear: remove the panel and return to Settings. A running advanced recording
+- Video camera: start an advanced recording. The toolbar immediately becomes
+  one fixed, half-transparent circular Stop button at the safe top-right,
+  including countdown and finishing. The Stop button can appear in the video;
+  the full toolbar is restored only after recording has finished. Recording
+  remains unavailable in Standard mode.
+- Gear: remove the panel and open the app's main screen. A running advanced recording
   also has a Stop notification; opening Settings does not discard its video.
 - Opacity defaults to 50%, adjustable from 20–100%; icon size is configurable.
 - Screenshot and recording countdowns are separately adjustable from 0–60 s.
   A zero-second screenshot still briefly hides the overlay for composition.
+- Settings use thin native slider tracks, round thumbs and readable +/- icon
+  controls. Settings have no duplicate floating-mode toggle. Section cards use
+  consistent blue backgrounds, including wallpaper-colour mode.
+- Notification channels disable launcher badges. Existing channels are migrated
+  while retaining importance/sound/vibration preferences. Nova-specific custom
+  unread-counter behavior is not certified by the emulator test.
 
 Controls hide on the lock screen. Screen-off cancels a pending capture;
 Standard sessions stop instead of silently obtaining new permission. Nothing

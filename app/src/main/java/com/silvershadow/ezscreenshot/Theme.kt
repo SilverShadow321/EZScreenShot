@@ -97,8 +97,8 @@ val LocalSuccessColor = staticCompositionLocalOf { Color(0xFF66BB6A) }
 /** Card colours for "needs your attention": something is stopped or unfinished, but nothing failed. */
 class AttentionColors(val container: Color, val content: Color)
 
-private val LightAttention = AttentionColors(Color(0xFFFDECCB), Color(0xFF2B2000))
-private val DarkAttention = AttentionColors(Color(0xFF453612), Color(0xFFFFE9B8))
+private val LightAttention = AttentionColors(Color(0xFFDDEBFF), Color(0xFF173654))
+private val DarkAttention = AttentionColors(Color(0xFF203B5B), Color(0xFFDCEAFF))
 val LocalAttentionColors = staticCompositionLocalOf { LightAttention }
 
 @Composable
@@ -106,12 +106,30 @@ fun EZScreenShotTheme(mode: ThemeMode, content: @Composable () -> Unit) {
     val context = LocalContext.current
     // ThemePrefs.apply() pins the app's night mode for Light/Dark, so this reflects every choice.
     val dark = isSystemInDarkTheme()
-    val scheme = when {
+    val base = when {
         mode == ThemeMode.MaterialYou && dark -> dynamicDarkColorScheme(context)
         mode == ThemeMode.MaterialYou -> dynamicLightColorScheme(context)
         dark -> DarkScheme
         else -> LightScheme
     }
+    // Keep section backgrounds consistently blue even with wallpaper-derived accents.
+    val scheme = base.copy(
+        background = if (dark) Color(0xFF0A1018) else Color.White,
+        surface = if (dark) Color(0xFF121E2C) else Color.White,
+        surfaceVariant = if (dark) Color(0xFF20354D) else Color(0xFFE1EDFF),
+        surfaceTint = Color.Transparent,
+        surfaceContainerLowest = if (dark) Color(0xFF111D2B) else Color(0xFFF2F7FF),
+        surfaceContainerLow = if (dark) Color(0xFF1C3048) else Color(0xFFE5EFFF),
+        surfaceContainer = if (dark) Color(0xFF20354D) else Color(0xFFE1EDFF),
+        surfaceContainerHigh = if (dark) Color(0xFF27405C) else Color(0xFFD9E8FF),
+        surfaceContainerHighest = if (dark) Color(0xFF2D4966) else Color(0xFFD2E4FF),
+        primaryContainer = if (dark) Color(0xFF23446C) else Color(0xFFD5E6FF),
+        onPrimaryContainer = if (dark) Color(0xFFDCEAFF) else Color(0xFF173654),
+        secondaryContainer = if (dark) Color(0xFF24415F) else Color(0xFFDDEBFF),
+        onSecondaryContainer = if (dark) Color(0xFFDCEAFF) else Color(0xFF173654),
+        tertiaryContainer = if (dark) Color(0xFF24415F) else Color(0xFFDDEBFF),
+        onTertiaryContainer = if (dark) Color(0xFFDCEAFF) else Color(0xFF173654),
+    )
 
     val view = LocalView.current
     if (!view.isInEditMode) {

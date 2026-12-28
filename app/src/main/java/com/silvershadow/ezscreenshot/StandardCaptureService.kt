@@ -38,10 +38,10 @@ class StandardCaptureService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent == null || intent.action == STOP) { stopSelf(); return START_NOT_STICKY }
         val manager = getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.standard_title), NotificationManager.IMPORTANCE_LOW))
+        manager.createNotificationChannel(AppNotifications.channel(this, CHANNEL, getString(R.string.standard_title), NotificationManager.IMPORTANCE_LOW))
         val stop = PendingIntent.getService(this, 43, Intent(this, StandardCaptureService::class.java).setAction(STOP), PendingIntent.FLAG_IMMUTABLE)
         val open = PendingIntent.getActivity(this, 43, Intent(this, MainActivity::class.java).setAction(MainActivity.OPEN_SETTINGS), PendingIntent.FLAG_IMMUTABLE)
-        val notification = Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_snap)
+        val notification = AppNotifications.builder(this, CHANNEL).setSmallIcon(R.drawable.ic_snap)
             .setContentTitle(getString(R.string.app_name)).setContentText(getString(R.string.standard_notification))
             .setContentIntent(open).setOngoing(true).setVisibility(Notification.VISIBILITY_SECRET)
             .addAction(Notification.Action.Builder(null, getString(R.string.standard_stop), stop).build()).build()

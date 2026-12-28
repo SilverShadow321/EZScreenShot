@@ -14,6 +14,8 @@ helper and Shizuku backends; draggable icon-only floating controls with settings
 return and recording start/stop; configurable countdowns, size and opacity;
 capture serialization, cancellation, lifecycle and private-thumbnail fixes;
 private image/video rename, confirmed deletion and copy-to-gallery export;
+preview 2: compact equal controls, recording Stop mode, Home Start/Stop,
+one-second screenshot default, consistent section styling and badge-free channels;
 separate release/source packaging, tests and update-feed isolation. See source
 and the audit results for the precise tested behavior and limitations.
 

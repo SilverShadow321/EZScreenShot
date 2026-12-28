@@ -39,7 +39,7 @@ object SnapNotifier {
         }
 
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, context.getString(R.string.channel_result), NotificationManager.IMPORTANCE_DEFAULT),
+            AppNotifications.channel(context, CHANNEL_ID, context.getString(R.string.channel_result), NotificationManager.IMPORTANCE_DEFAULT),
         )
 
         val view = Intent(Intent.ACTION_VIEW)
@@ -54,7 +54,7 @@ object SnapNotifier {
         val delete = Intent(context, DeleteReceiver::class.java).setAction(ACTION_DELETE).setData(uri)
 
         val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        val builder = Notification.Builder(context, CHANNEL_ID)
+        val builder = AppNotifications.builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_snap)
             .setContentTitle(context.getString(R.string.notification_taken_title))
             .setContentText(context.getString(R.string.notification_taken_text, CaptureStore.locationLabel(context)))
@@ -70,14 +70,14 @@ object SnapNotifier {
 
     private fun showFailure(context: Context, nm: NotificationManager, message: String) {
         nm.createNotificationChannel(
-            NotificationChannel(FAILURE_CHANNEL_ID, context.getString(R.string.channel_failure), NotificationManager.IMPORTANCE_DEFAULT),
+            AppNotifications.channel(context, FAILURE_CHANNEL_ID, context.getString(R.string.channel_failure), NotificationManager.IMPORTANCE_DEFAULT),
         )
         val open = PendingIntent.getActivity(
             context, 0,
             Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val notification = Notification.Builder(context, FAILURE_CHANNEL_ID)
+        val notification = AppNotifications.builder(context, FAILURE_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_snap)
             .setContentTitle(context.getString(R.string.notification_failed_title))
             .setStyle(Notification.BigTextStyle().bigText(message))

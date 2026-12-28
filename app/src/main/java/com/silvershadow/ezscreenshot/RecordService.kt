@@ -108,12 +108,14 @@ class RecordService : Service() {
     }
 
     override fun onDestroy() {
+        val needsCleanup = job?.isCompleted == false
         destroyed = true
         unregisterReceiver(screenOff)
         // The cancelled job still stops the helper and keeps the video.
+        if (needsCleanup) Recorder.update(this, Recorder.State.Finishing)
         scope.cancel()
         instance = null
-        Recorder.update(this, Recorder.State.Idle)
+        if (!needsCleanup) Recorder.update(this, Recorder.State.Idle)
         super.onDestroy()
     }
 
@@ -138,6 +140,7 @@ class RecordService : Service() {
                 val fps = Recorder.fps(this)
                 val descriptor = video!!.descriptor
                 Diagnostics.log(this, "record start fps=$fps")
+                FloatingCaptureService.settleRecordingLayout()
                 withContext(Dispatchers.IO) { service.start(descriptor, fps, Recorder.MAX_SECONDS) }
                 started = true
                 follow(link) { status = it }
@@ -253,8 +256,8 @@ class RecordService : Service() {
             if (started && status.ended && !destroyed) delay(HELPER_CLEANUP_MS)
             unbind(helper)
         }
+        Recorder.update(this, Recorder.State.Idle)
         if (!destroyed) {
-            Recorder.update(this, Recorder.State.Idle)
             finishService()
         }
     }
@@ -348,7 +351,7 @@ class RecordService : Service() {
             Intent(this, RecordService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val builder = Notification.Builder(this, CHANNEL_ONGOING)
+        val builder = AppNotifications.builder(this, CHANNEL_ONGOING)
             .setSmallIcon(R.drawable.ic_record)
             .setContentTitle(text)
             .setOngoing(true)
@@ -390,11 +393,11 @@ class RecordService : Service() {
         private fun createChannels(context: Context) {
             val nm = context.getSystemService(NotificationManager::class.java)
             nm.createNotificationChannel(
-                NotificationChannel(CHANNEL_ONGOING, context.getString(R.string.rec_channel), NotificationManager.IMPORTANCE_LOW),
+                AppNotifications.channel(context, CHANNEL_ONGOING, context.getString(R.string.rec_channel), NotificationManager.IMPORTANCE_LOW),
             )
             nm.createNotificationChannel(
-                NotificationChannel(
-                    CHANNEL_RESULT, context.getString(R.string.rec_channel_result), NotificationManager.IMPORTANCE_DEFAULT,
+                AppNotifications.channel(
+                    context, CHANNEL_RESULT, context.getString(R.string.rec_channel_result), NotificationManager.IMPORTANCE_DEFAULT,
                 ),
             )
         }
@@ -414,7 +417,7 @@ class RecordService : Service() {
                 Intent(context, MainActivity::class.java),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
-            val notification = Notification.Builder(context, CHANNEL_RESULT)
+            val notification = AppNotifications.builder(context, CHANNEL_RESULT)
                 .setSmallIcon(R.drawable.ic_record)
                 .setContentTitle(title)
                 .setContentText(text)

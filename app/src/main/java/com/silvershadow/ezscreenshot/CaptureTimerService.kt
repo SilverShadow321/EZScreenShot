@@ -19,7 +19,7 @@ class CaptureTimerService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
     private fun notification(): Notification {
         val left = SnapClient.countdown
-        val builder = Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_snap)
+        val builder = AppNotifications.builder(this, CHANNEL).setSmallIcon(R.drawable.ic_snap)
             .setContentTitle(getString(R.string.app_name))
             .setContentText(if (left == null) getString(R.string.timer_capturing) else getString(R.string.timer_notification, left))
             .setOngoing(true).setVisibility(Notification.VISIBILITY_SECRET)
@@ -30,7 +30,7 @@ class CaptureTimerService : Service() {
     override fun onCreate() {
         super.onCreate()
         alive = true
-        getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.timer_channel), NotificationManager.IMPORTANCE_LOW))
+        getSystemService(NotificationManager::class.java).createNotificationChannel(AppNotifications.channel(this, CHANNEL, getString(R.string.timer_channel), NotificationManager.IMPORTANCE_LOW))
         startForeground(42, notification())
         live = this
         ContextCompat.registerReceiver(this, screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)

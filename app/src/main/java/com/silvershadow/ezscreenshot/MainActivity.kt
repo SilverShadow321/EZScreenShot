@@ -174,7 +174,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (intent?.action == OPEN_SETTINGS) settingsRequest++
-        FloatingCaptureService.stop(this)
+        else if (intent?.action == OPEN_HOME) settingsRequest = -1
+        if (intent?.action == OPEN_HOME || intent?.action == OPEN_SETTINGS) FloatingCaptureService.stop(this)
+        AppNotifications.migrate(this)
         // The app shows thumbnails of protected captures; keep them out of recents and casting
         // unless the owner explicitly allows screenshots of EZ ScreenShot itself.
         AppPrivacy.applyWindowFlags(window, AppPrivacy.allowsOwnScreenshots(this))
@@ -208,12 +210,14 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.action == OPEN_SETTINGS) settingsRequest++
-        FloatingCaptureService.stop(this)
+        if (intent.action == OPEN_SETTINGS) settingsRequest = kotlin.math.abs(settingsRequest) + 1
+        else if (intent.action == OPEN_HOME) settingsRequest = -(kotlin.math.abs(settingsRequest) + 1)
+        if (intent.action == OPEN_HOME || intent.action == OPEN_SETTINGS) FloatingCaptureService.stop(this)
     }
 
     companion object {
         const val OPEN_SETTINGS = "com.silvershadow.ezscreenshot.OPEN_SETTINGS"
+        const val OPEN_HOME = "com.silvershadow.ezscreenshot.OPEN_HOME"
     }
 
     override fun onDestroy() {
@@ -231,7 +235,10 @@ private fun App(refreshKey: Int, theme: ThemeMode, settingsRequest: Int, onTheme
     // Saveable: picking Light/Dark recreates the activity, and we want to stay on Settings.
     var screen by rememberSaveable { mutableStateOf(if (settingsRequest > 0) Screen.Settings else Screen.Home) }
     val context = LocalContext.current
-    LaunchedEffect(settingsRequest) { if (settingsRequest > 0) screen = Screen.Settings }
+    LaunchedEffect(settingsRequest) {
+        if (settingsRequest > 0) screen = Screen.Settings
+        else if (settingsRequest < 0) screen = Screen.Home
+    }
     // refreshKey changes on resume; the check itself runs at most once a day, and only if switched on.
     LaunchedEffect(refreshKey) { Updates.checkIfDue(context) }
     Crossfade(targetState = screen, label = "screen") { s ->
