@@ -30,7 +30,7 @@ internal fun CaptureViewerActions(
     // Reserve two text lines at the user's font scale for every action, even one-line labels.
     val actionHeight = (with(LocalDensity.current) {
         MaterialTheme.typography.labelLarge.lineHeight.toDp() * 2
-    } + 16.dp).coerceAtLeast(52.dp)
+    } + 24.dp).coerceAtLeast(52.dp)
     Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
         Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
             item?.let { CaptureItemActions(it, onChanged, actionHeight) }
@@ -39,15 +39,17 @@ internal fun CaptureViewerActions(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Button(onClick = onShare, enabled = item != null,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     modifier = Modifier.weight(1f).height(actionHeight)) {
-                    Text(stringResource(R.string.viewer_share), textAlign = TextAlign.Center,
+                    Text(stringResource(R.string.viewer_share), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center,
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 OutlinedButton(onClick = onDelete, enabled = item != null,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
                     modifier = Modifier.weight(1f).height(actionHeight)) {
-                    Text(stringResource(R.string.action_delete), textAlign = TextAlign.Center,
+                    Text(stringResource(R.string.action_delete), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center,
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
@@ -71,13 +73,15 @@ internal fun CaptureItemActions(item: CaptureStore.Item, onChanged: (String) -> 
         StorageBadge(isPublic, Modifier.padding(vertical = 4.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { failed = false; rename = true }, enabled = !working,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 modifier = Modifier.weight(1f).height(actionHeight)) {
-                Text(stringResource(R.string.rename_capture), textAlign = TextAlign.Center,
+                Text(stringResource(R.string.rename_capture), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (!isPublic) OutlinedButton(onClick = { failed = false; export = true }, enabled = !working,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 modifier = Modifier.weight(1f).height(actionHeight)) {
-                Text(stringResource(R.string.export_gallery), textAlign = TextAlign.Center,
+                Text(stringResource(R.string.export_gallery), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
