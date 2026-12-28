@@ -133,7 +133,9 @@ Capture Privacy keeps its short switch label outside the expander.
 
 The image/video viewer reserves system-bar and display-cutout safe areas for its
 controls. Rename, Export (private captures), Share and Delete use the same
-font-scaled button height; the image yields space to the actions. Extremely small
+font-scaled button height; the image yields space to the actions. Rename and
+Export have full-width rows. Labels can use two lines, breaking only between
+whole words, with modest font fitting instead of trailing-letter wrapping. Extremely small
 windows can scroll the footer instead of clipping its controls. Storage badges
 are compact single-line pastel pills: green for Phone gallery and red for App
 storage, with the full location available to accessibility services. Selection
