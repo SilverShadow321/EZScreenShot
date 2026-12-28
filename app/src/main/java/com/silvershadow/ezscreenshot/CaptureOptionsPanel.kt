@@ -51,7 +51,7 @@ internal fun CaptureMethodPanel(onChanged: () -> Unit) {
                     Text(stringResource(title))
                 }
             }
-            Text(stringResource(R.string.capture_method_hint), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.capture_method_hint), fontSize = 14.sp, lineHeight = 20.sp)
         }
     }
 }
@@ -113,7 +113,7 @@ internal fun CaptureOptionsPanel(onChanged: () -> Unit) {
                     stringResource(R.string.timer_seconds_short, record), changed = {
                         record = it; CaptureOptions.setRecordDelay(context, it); onChanged()
                     })
-                Text(stringResource(R.string.timer_hint), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.timer_hint), fontSize = 14.sp, lineHeight = 20.sp)
             }
         }
         ElevatedCard(Modifier.fillMaxWidth()) {

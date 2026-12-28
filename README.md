@@ -64,11 +64,23 @@ starts the overlay or Standard session automatically after reboot.
 ## Gallery and recording
 
 Home contains the floating Start/Stop control, Auto Capture/access status and How
-it works. There are no in-app Capture/Record start buttons. Open **Gallery**
+it works. The Auto Capture heading stays fixed; its switch communicates the saved
+choice, while the body explains readiness. A **Description** card below it shares
+the same mode-specific instructions as How it works. Auto Capture listens for
+supported normal screenshot shortcuts; floating-camera and EZ screenshot-tile
+captures work independently of that switch. It does not unlock screenshots
+system-wide or capture on a schedule.
+
+There are no in-app Capture/Record start buttons. Open **Gallery**
 with the image icon beside Settings; its top-left back arrow returns Home.
 All saved images/videos, selection and viewer actions live there. Media
 observers/thumbnails are not created on Home. Settings section headings share
-one 22sp semibold style with accessibility heading semantics.
+one 22sp semibold style with accessibility heading semantics. Permissions & Setup
+is always expanded, retaining its completion count and permission actions.
+Capture Mode and Capture Delay explain each subject in separate paragraphs.
+About is organized into app information, Compatibility, Diagnostics, Licensing &
+Credits and Responsible Use cards. Firmware requirements are explicit rather
+than treating an Android version alone as proof of capture compatibility.
 
 Retains the original gallery/private storage choice, viewer, zoom, paging,
 sharing, multi-select, save-to-gallery and confirmed deletion. New private

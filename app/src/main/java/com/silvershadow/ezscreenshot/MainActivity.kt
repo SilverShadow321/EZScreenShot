@@ -373,6 +373,11 @@ private fun HomeScreen(refreshKey: Int, onChanged: () -> Unit, onSettings: () ->
                     onAllow = { HelperAccess.requestPermission() },
                 )
 
+                Spacer(Modifier.height(12.dp))
+                SettingsSection(stringResource(R.string.description_title)) {
+                    HelpContent(unsupported)
+                }
+
                 Spacer(Modifier.height(20.dp))
             }
         }
@@ -711,36 +716,35 @@ private fun HelpDialog(unsupported: Boolean, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.help_title)) },
         text = {
-            Column(
-                Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                if (HelperAccess.method == HelperAccess.Method.Standard) {
-                    listOf(R.string.standard_help_1, R.string.standard_help_2, R.string.standard_help_3)
-                        .forEach { Text(stringResource(it), fontSize = 14.sp) }
-                } else {
-                Text(stringResource(HelperAccess.text(R.string.help_step_1)), fontSize = 14.sp)
-                Text(stringResource(R.string.help_step_2), fontSize = 14.sp)
-                Text(stringResource(R.string.help_step_3), fontSize = 14.sp)
-                Text(
-                    stringResource(R.string.triggers_detail),
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                }
-                if (unsupported && HelperAccess.method != HelperAccess.Method.Standard) {
-                    Text(
-                        stringResource(R.string.about_android12_note),
-                        fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            }
+            HelpContent(unsupported, Modifier.verticalScroll(rememberScrollState()))
         },
         confirmButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.help_close)) }
         },
     )
+}
+
+/** One source for the always-visible Home description and the existing help dialog. */
+@Composable
+private fun HelpContent(unsupported: Boolean, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (HelperAccess.method == HelperAccess.Method.Standard) {
+            listOf(R.string.standard_help_1, R.string.standard_help_2, R.string.standard_help_3)
+                .forEach { Text(stringResource(it), fontSize = 14.sp, lineHeight = 20.sp) }
+        } else {
+            Text(stringResource(HelperAccess.text(R.string.help_step_1)), fontSize = 14.sp, lineHeight = 20.sp)
+            Text(stringResource(R.string.help_step_2), fontSize = 14.sp, lineHeight = 20.sp)
+            Text(stringResource(R.string.help_step_3), fontSize = 14.sp, lineHeight = 20.sp)
+            Text(stringResource(R.string.triggers_detail), fontSize = 14.sp, lineHeight = 20.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.help_auto_capture_optional), fontSize = 14.sp, lineHeight = 20.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (unsupported && HelperAccess.method != HelperAccess.Method.Standard) {
+            Text(stringResource(R.string.about_android12_note), fontSize = 14.sp, lineHeight = 20.sp,
+                color = MaterialTheme.colorScheme.error)
+        }
+    }
 }
 
 @Composable
@@ -1476,31 +1480,15 @@ private fun shareCapture(context: Context, uri: Uri) {
     }
 }
 
-/** Setup steps. Folds to one line once everything is done; otherwise the next step comes first. */
+/** Always-visible setup steps, with the next unfinished step first. */
 @Composable
 private fun SetupSection(steps: List<SetupStep>) {
     val next = steps.indexOfFirst { !it.done }
     val complete = next == -1
-    val attention = LocalAttentionColors.current
-    FoldingSection(
-        title = stringResource(R.string.settings_setup),
-        detail = stringResource(R.string.setup_progress, steps.count { it.done }, steps.size),
-        initiallyOpen = !complete,
-        container = if (complete) MaterialTheme.colorScheme.surfaceVariant else attention.container,
-        content = if (complete) MaterialTheme.colorScheme.onSurface else attention.content,
-        leading = if (complete) {
-            {
-                Icon(
-                    Icons.Filled.CheckCircle,
-                    contentDescription = null,
-                    tint = LocalSuccessColor.current,
-                    modifier = Modifier.size(26.dp),
-                )
-            }
-        } else {
-            null
-        },
-    ) {
+    SettingsSection(stringResource(R.string.settings_setup)) {
+        Text(stringResource(R.string.setup_progress, steps.count { it.done }, steps.size),
+            fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (!complete) {
                 Surface(
@@ -1844,38 +1832,26 @@ private fun SettingsScreen(refreshKey: Int, theme: ThemeMode, onTheme: (ThemeMod
                     Text(stringResource(R.string.about_min_android), Modifier.weight(1f), fontSize = 14.sp)
                     Text(stringResource(R.string.about_min_android_value), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Spacer(Modifier.height(4.dp))
-                Row {
-                    Text(stringResource(R.string.status_protected_screens), Modifier.weight(1f), fontSize = 14.sp)
-                    Text(
-                        if (Build.VERSION.SDK_INT >= 34) {
-                            stringResource(R.string.about_supported)
-                        } else {
-                            stringResource(R.string.value_android14_needed)
-                        },
-                        fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (Build.VERSION.SDK_INT < 34) {
-                    Text(
-                        stringResource(R.string.about_android12_note),
-                        fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Spacer(Modifier.height(4.dp))
                 AboutLink(R.string.about_more_apps, R.string.about_more_apps_value, R.string.about_more_apps_url)
-                Text(stringResource(R.string.fork_credit), fontSize = 14.sp)
+            }
+
+            SettingsSection(stringResource(R.string.about_compatibility)) {
+                Text(stringResource(R.string.about_android12_note), fontSize = 14.sp, lineHeight = 20.sp)
+            }
+
+            SettingsSection(stringResource(R.string.about_diagnostics)) {
+                Text(stringResource(R.string.about_diagnostics_detail), fontSize = 14.sp, lineHeight = 20.sp)
+                OutlinedButton(onClick = { showReport = true }) { Text(stringResource(R.string.diagnostics_tools)) }
+            }
+
+            SettingsSection(stringResource(R.string.about_licensing)) {
+                Text(stringResource(R.string.fork_credit), fontSize = 14.sp, lineHeight = 20.sp)
                 AboutLink(R.string.about_source, R.string.about_source_value, R.string.about_source_url)
                 AboutLink(R.string.about_licence, R.string.about_licence_value, R.string.about_licence_url)
-                OutlinedButton(onClick = { showReport = true }) { Text(stringResource(R.string.diagnostics_tools)) }
-                Text(
-                    stringResource(R.string.about_responsible_title),
-                    modifier = Modifier.padding(top = 14.dp, bottom = 4.dp),
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(stringResource(R.string.about_responsible_text), fontSize = 14.sp)
+            }
+
+            SettingsSection(stringResource(R.string.about_responsible_title)) {
+                Text(stringResource(R.string.about_responsible_text), fontSize = 14.sp, lineHeight = 20.sp)
             }
 
             Spacer(Modifier.height(20.dp))

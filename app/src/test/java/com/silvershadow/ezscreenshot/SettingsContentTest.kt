@@ -24,7 +24,8 @@ class SettingsContentTest {
         val values = strings()
         val keys = listOf("capture_method", "settings_setup", "timer_title", "floating_appearance",
             "method_title", "settings_captures", "settings_recording", "settings_privacy",
-            "settings_appearance", "settings_usage_guide", "settings_about", "active_recording")
+            "settings_appearance", "settings_usage_guide", "settings_about", "active_recording",
+            "about_compatibility", "about_diagnostics", "about_licensing", "about_responsible_title")
         val headings = keys.map { values.getValue(it) }
         assertEquals(keys.size, headings.distinct().size)
         assertTrue(headings.all { it.length in 5..24 })
@@ -36,9 +37,23 @@ class SettingsContentTest {
         val values = strings()
         listOf("watcher_title_on", "watcher_title_off", "watcher_title_starting",
             "watcher_title_blocked", "own_watcher_title_blocked").forEach {
-            assertTrue(values.getValue(it).startsWith("Auto Capture:"))
+            assertEquals("Auto Capture", values.getValue(it))
         }
         assertEquals("Auto Capture", values.getValue("tile_watcher"))
+    }
+
+    @Test fun homeDescriptionAndDialogShareModeAwareHelp() {
+        val values = strings()
+        assertEquals("Description", values.getValue("description_title"))
+        assertTrue(values.getValue("help_step_3").contains("independently of Auto Capture"))
+        assertTrue(values.getValue("help_auto_capture_optional").contains("does not unlock screenshots system-wide"))
+        val source = File("src/main/java/com/silvershadow/ezscreenshot/MainActivity.kt").readText()
+        assertTrue(source.contains("SettingsSection(stringResource(R.string.description_title))"))
+        assertEquals(2, Regex("HelpContent\\(unsupported[),]").findAll(source).count())
+        val content = source.substringAfter("private fun HelpContent(").substringBefore("private fun rememberCaptureItems(")
+        assertTrue(content.contains("HelperAccess.Method.Standard"))
+        assertTrue(content.contains("R.string.standard_help_1"))
+        assertTrue(content.contains("HelperAccess.text(R.string.help_step_1)"))
     }
 
     @Test fun removedUpdaterCannotBeStartedOnResumeOrRenderAnOldPrompt() {
@@ -48,5 +63,29 @@ class SettingsContentTest {
         assertFalse(source.contains("UpdatesSection("))
         assertFalse(File("src/main/java/com/silvershadow/ezscreenshot/UpdateChecker.kt").exists())
         assertTrue(source.contains("R.string.diagnostics_tools"))
+    }
+
+    @Test fun setupIsANormalSectionWithNoCollapseState() {
+        val source = File("src/main/java/com/silvershadow/ezscreenshot/MainActivity.kt").readText()
+        val setup = source.substringAfter("private fun SetupSection(").substringBefore("private fun SetupRow(")
+        assertTrue(setup.contains("SettingsSection(stringResource(R.string.settings_setup))"))
+        assertTrue(setup.contains("R.string.setup_progress"))
+        assertTrue(setup.contains("SetupRow("))
+        assertFalse(setup.contains("FoldingSection("))
+        assertFalse(setup.contains("initiallyOpen"))
+    }
+
+    @Test fun settingsExplanationsHaveSeparateSubjectParagraphs() {
+        val values = strings()
+        val modes = values.getValue("capture_method_hint").split("\\n\\n")
+        assertEquals(4, modes.size)
+        listOf("Standard Android:", "Wireless Debugging", "Shizuku:", "Additional information:")
+            .forEachIndexed { index, prefix -> assertTrue(modes[index].startsWith(prefix)) }
+        val delays = values.getValue("timer_hint").split("\\n\\n")
+        assertEquals(3, delays.size)
+        listOf("Screenshot delay:", "Recording delay:", "Additional information:")
+            .forEachIndexed { index, prefix -> assertTrue(delays[index].startsWith(prefix)) }
+        assertEquals(3, values.getValue("fork_credit").split("\\n\\n").size)
+        assertEquals(2, values.getValue("about_responsible_text").split("\\n\\n").size)
     }
 }

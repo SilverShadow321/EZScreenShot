@@ -22,14 +22,14 @@
     <string name="rec_start">Start screen recording</string>
     <string name="capture_method">Capture Mode</string>
     <string name="mode_busy">Finish the recording or screenshot countdown before switching capture methods.</string>
-    <string name="capture_method_hint">Standard: screenshots without debugging; protected content stays hidden. Built-in Helper: one-time Wireless Debugging pairing and helper restart after reboot. Shizuku: use your existing Shizuku installation. Auto Capture and recording require either helper, Android 14+ and compatible firmware. DRM video is not supported.</string>
+    <string name="capture_method_hint">Standard Android: take normal screenshots after approving Android screen capture for the session. No debugging or Shizuku is required. Protected content stays hidden.\n\nWireless Debugging (Built-in Helper): pair EZ ScreenShot once through Wireless debugging, then start its helper. Start the helper again after restarting your phone. No separate Shizuku app is needed.\n\nShizuku: use your existing Shizuku installation. Start Shizuku and grant EZ ScreenShot permission to use it.\n\nAdditional information: protected capture, Auto Capture and recording require either advanced helper, Android 14+ and compatible firmware. Standard mode is screenshot-only. DRM video is not supported.</string>
     <string name="standard_title">Standard Android — no debugging</string>
     <string name="standard_detail">Approve Android screen capture for each session. No Shizuku or Wireless Debugging. Protected windows may be blank. Screenshots only; Auto Capture and recording need an advanced helper. The capture surface is detached while idle.</string>
     <string name="standard_approve">Approve screen capture</string>
     <string name="standard_failed">Android screen capture could not start. Approve a new session and try again.</string>
     <string name="standard_stop">Stop screen-capture session</string>
     <string name="standard_notification">Screen-capture permission is active. Only explicit screenshot requests are saved.</string>
-    <string name="fork_credit">EZ ScreenShot is a modified GPL-3.0 fork of Secure Snap by Sazen Labs. Modified 28 December 2026: standard Android capture, floating controls, timers and reliability fixes. Matching source and the GPL licence accompany this APK.</string>
+    <string name="fork_credit">EZ ScreenShot is a modified GPL-3.0 fork of Secure Snap by Sazen Labs.\n\nModified 28 December 2026: standard Android capture, floating controls, timers and reliability fixes.\n\nMatching source and the GPL licence accompany this APK.</string>
     <string name="floating_title">Floating controls</string>
     <string name="floating_start_short">Start</string>
     <string name="floating_stop_short">Stop</string>
@@ -58,7 +58,7 @@
     <string name="timer_screenshot">Screenshot</string>
     <string name="timer_recording">Recording</string>
     <string name="timer_value">%1$s: %2$d seconds</string>
-    <string name="timer_hint">0 means immediate; maximum 60 seconds. The screenshot timer also applies to the floating button and Quick Settings tile. Recordings remain limited to 2 minutes without audio.</string>
+    <string name="timer_hint">Screenshot delay: choose how long to wait after tapping the floating camera or EZ screenshot tile. The default is 1 second. The controls hide before capture and return afterward.\n\nRecording delay: choose how long to wait before video recording starts. This timer is separate from the screenshot delay; the default is 3 seconds.\n\nAdditional information: both delays range from 0 to 60 seconds. Zero skips the countdown; screenshot controls still hide briefly. Advanced recordings are limited to 2 minutes without audio.</string>
     <string name="timer_channel">Screenshot countdown</string>
     <string name="timer_capturing">Taking screenshot…</string>
     <string name="timer_notification">Screenshot in %1$d seconds</string>

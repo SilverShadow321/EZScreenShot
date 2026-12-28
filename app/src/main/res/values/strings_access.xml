@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- "own_x" replaces "x" while the app uses its own helper; see HelperAccess.text -->
-    <string name="own_watcher_title_blocked">Auto Capture: Waiting</string>
+    <string name="own_watcher_title_blocked">Auto Capture</string>
     <string name="own_watcher_body_shizuku">Auto Capture is enabled, but the helper is not running. It will resume after you start the helper.</string>
     <string name="own_watcher_body_permission">Auto Capture is enabled, but the helper is not ready.</string>
     <string name="own_watcher_body_starting">Connecting to the helper.</string>
