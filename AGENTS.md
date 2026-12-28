@@ -57,3 +57,15 @@ Runtime geometry measured 266x98px for the normal toolbar and 84x84px at [625,53
 Automated UI revision gate: 15 JVM tests passed (including default timer and toolbar geometry), lint zero errors, 103 warnings and 6 hints. Added lint findings are style/API advice, not ignored failures; existing advanced non-public API limitations remain. No periodic idle capture was added; layout updates occur at recording state transitions, not each elapsed second. No physical battery/endurance benchmark or proof of absence of all leaks is claimed.
 
 Final internal preview self-review, equal weights: functionality 9.2, UI/accessibility 9.1, reliability/privacy 9.1, idle resource design 8.6, licensing/release controls 9.0 = 9.0/10. Physical/OEM/Nova/endurance/in-app pairing limitations remain explicit. After this audit, the frozen source must pass the verified signed build/source workflow again and be smoke-tested before publication. Record actual delivery and live verification in a later entry.
+
+### 2026-12-28 - preview 2 delivery verified live
+
+Frozen source commit/tag: `51e5999`, `v0.1.0-preview.2`. Verified workflow passed again: version 0.1.0-preview.2/code 2, original signer/package, non-debuggable release, 15 JVM tests, zero lint errors, 102 warnings and 6 hints. Validated 108 source ZIP entries against their exact current file bytes; no private/build/capture entries or selected personal-mail/private-key/LAN patterns were found. Installed release hash matched the delivery APK. Final installed smoke confirmed `Capture in 1 s`, capture/restore, gear-to-Home, Start/Stop and slider value persistence after reopening Settings. No app FATAL EXCEPTION was observed. All six relevant current notification channels report badge=false with their expected importance levels. The dedicated emulator was closed; no other emulator or physical device was operated.
+
+- APK SHA-256: `840841e71e34f7b00125870d0fdcf4d3da29a4854fa3b78b6a928f141bb7fe54`
+- Original source ZIP SHA-256: `c2163a0e0e77b927d29209da6c331e985615042997a4c6955cba16761fd922c3`
+- Store source ZIP SHA-256: `8eca568be435f45f795715b727ae9e9f2b902831299aac69e7794565e730dbd7`
+
+GitHub release uploaded both verified assets; their reported digests matched the local receipt. Official Publish-App verified 18 APKs and the pinned signed repository. Catalog commit `ea1f8f086202ca993d3e1e5eaaec2662ea4783a1` updated only this app's metadata semantically; other app metadata remained unchanged. The public source derivative changes no original entry and adds only PUBLIC-SOURCE-NOTICE.md. Original Pages run 52305873708 and custom-site run 52305879271 both completed successfully. Downloaded catalog JSON, APK and source ZIP from both https://silvershadow321.github.io/EZApps and https://ezapp.store: all six hashes matched local public files. Store links directly to the source ZIP, not the owner's GitHub.
+
+This is post-release publication history only. Preserve the frozen APK, source ZIP, tag and receipt. Internal preview grade remains 9.0/10 with the recorded Nova/physical/OEM/endurance/pairing limitations; small Stop remains visible in recordings.
