@@ -101,3 +101,15 @@ The 350x98px full toolbar returned at its saved position while RecordService rem
 Build gate: 18 JVM tests passed, zero lint errors, 109 warnings and 6 hints (mostly inherited non-public API/deprecation/style advice). The 113-entry source archive matched current bytes and selected private-data/private-file checks before this audit entry; repeat after freezing. No idle capture polling was added. Stop surface draws only on surface/state events; active recording polling ends with its service. This is code/resource review, not a measured battery/endurance test or proof of absence of all leaks.
 
 Internal engineering self-review (equal weights): functionality 9.3, UI/accessibility 9.1, reliability/privacy 9.2, idle resource design 8.6, licensing/release controls 9.0 = 9.0/10 rounded, not independent certification. Physical/OEM/Nova/endurance/in-app pairing limits remain explicit despite removing preview from the name. Freeze source, repeat signed build/source workflow and final APK smoke, then record actual publication separately. Preserve inherited upstream tag v0.1.0; use own non-colliding ez-v0.1.0 tag.
+
+### 2026-12-28 - 0.1.0 publication verified live
+
+Frozen source/tag: `09115d0` / `ez-v0.1.0`, preserving the inherited upstream v0.1.0 tag. Final Build.ps1 passed again: code 4, version 0.1.0, original package/signer, non-debuggable APK, 18 passing JVM tests, zero lint errors (109 warnings, 6 hints). Runtime compilation/resources stayed up-to-date; frozen packaging updated VCS metadata. All 113 source entries matched current bytes and selected privacy checks passed. Final installed release opened Home successfully and its installed hash matched delivery. Only the dedicated emulator was closed; physical devices and other emulators were untouched.
+
+- APK SHA-256: `a4f55273cb88667378db71927e310c4f34fb378c3bcd672df08d903a98132cc5`
+- Original source ZIP SHA-256: `cbf41cb4908313276fec6f768f3629ae660fe0f5aadccc5d33eb42e83f74be2f`
+- Store source ZIP SHA-256: `09d179719c34d41ff6e1f3cdf1fb6813c5e26943d11c8fbc28c5a7aeea28a602`
+
+GitHub release EZ ScreenShot 0.1.0 is not marked prerelease; both uploaded asset digests matched the receipt. Official Publish-App verified all 18 APKs and the signed repository. Catalog commit `960dc29b9cb7aaa8285170967823929fdfe10a81` changed no other app metadata semantically. Store source retains every original entry byte-for-byte and only adds PUBLIC-SOURCE-NOTICE.md; it is linked directly as a ZIP beside the APK, not to the owner's GitHub repository. Public metadata has preview=false.
+
+Canonical Pages run `52339815217` and custom-site run `52339819347` both succeeded. After deployment, downloaded catalog JSON, APK and source ZIP from both canonical Pages and ezapp.store: all six hashes matched local public artifacts. Preserve these frozen release artifacts, tag and receipt. This entry is post-release documentation only, not a new APK. Internal grade remains 9.0/10 with the documented emulator-only and physical/OEM/Nova/endurance/pairing limits.
