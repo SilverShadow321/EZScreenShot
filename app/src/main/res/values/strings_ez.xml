@@ -30,14 +30,14 @@
     <string name="floating_title">Floating controls</string>
     <string name="floating_start_short">Start</string>
     <string name="floating_stop_short">Stop</string>
-    <string name="floating_hint">Tap Start on the main screen to show the floating controls. Drag any icon to move. Camera: hide, wait for your timer (1 second by default), capture and return. Video: start recording; the panel becomes a round Stop button at the top right, which may appear in the recording. Gear: return to the app. Cancel screenshot timers in the notification. Advanced recording requires a helper. Some apps block overlays: use Quick Settings there.</string>
+    <string name="floating_hint">Tap Start on the main screen to show the floating controls. Drag any icon to move. Camera: hide, wait for your timer (1 second by default), capture and return. Video: start recording; the panel becomes a round Stop button at the top right, which may appear in the recording. Gear: return to the app. X: close controls without opening the app. Cancel screenshot timers in the notification. Advanced recording requires a helper. Some apps block overlays: use Quick Settings there.</string>
     <string name="floating_on">Floating mode</string>
     <string name="floating_off">Settings mode</string>
     <string name="floating_settings">Open EZ ScreenShot</string>
     <string name="floating_permission_hint">Allow display over other apps, return here, then enable the button.</string>
     <string name="floating_take">Take screenshot</string>
     <string name="floating_cancel">%1$d s · Cancel</string>
-    <string name="floating_close">Close floating button</string>
+    <string name="floating_close">Close floating controls</string>
     <string name="floating_channel">Floating screenshot control</string>
     <string name="floating_notification">Drag or tap the floating button. Tap Stop to remove it.</string>
     <string name="floating_stop">Stop floating button</string>

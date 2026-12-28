@@ -31,6 +31,7 @@ class FloatingCaptureService : Service() {
     private lateinit var button: OverlayButton
     private lateinit var recordButton: OverlayButton
     private lateinit var settingsButton: OverlayButton
+    private lateinit var closeButton: OverlayButton
     private lateinit var layout: WindowManager.LayoutParams
     private var attached = false
     private var screenOn = true
@@ -75,9 +76,12 @@ class FloatingCaptureService : Service() {
         button = icon(R.drawable.ic_floating_camera, R.string.floating_take, 48)
         recordButton = icon(R.drawable.ic_floating_video, R.string.rec_start, 48)
         settingsButton = icon(R.drawable.ic_floating_settings, R.string.floating_settings, 48)
+        closeButton = icon(R.drawable.ic_floating_close, R.string.floating_close, 48)
         root.addView(button)
         root.addView(recordButton)
         root.addView(settingsButton)
+        root.addView(closeButton)
+        closeButton.setOnClickListener { stop(this@FloatingCaptureService) }
         settingsButton.setOnClickListener {
                 SnapClient.cancelSnapLater()
                 startActivity(settingsIntent(this@FloatingCaptureService))
@@ -119,7 +123,7 @@ class FloatingCaptureService : Service() {
                 else -> false
             }
         }
-        button.setOnTouchListener(drag); recordButton.setOnTouchListener(drag); settingsButton.setOnTouchListener(drag)
+        button.setOnTouchListener(drag); recordButton.setOnTouchListener(drag); settingsButton.setOnTouchListener(drag); closeButton.setOnTouchListener(drag)
         try {
             applyAppearance()
             manager.addView(root, layout); attached = true; running = true
@@ -175,13 +179,14 @@ class FloatingCaptureService : Service() {
         root.alpha = if (compact) .5f else CaptureOptions.opacity(this)
         button.visibility = if (compact) View.GONE else View.VISIBLE
         settingsButton.visibility = if (compact) View.GONE else View.VISIBLE
+        closeButton.visibility = if (compact) View.GONE else View.VISIBLE
         root.setPadding(if (compact) 0 else dp(4), if (compact) 0 else dp(4), if (compact) 0 else dp(4), if (compact) 0 else dp(4))
         root.background = GradientDrawable().apply {
             setColor(if (compact) Color.rgb(221, 235, 250) else Color.rgb(25, 61, 98))
             cornerRadius = dp(28).toFloat()
         }
         val size = if (compact) FloatingGeometry.STOP_BUTTON else FloatingGeometry.buttonSize(CaptureOptions.scale(this))
-        listOf(button, recordButton, settingsButton).forEach { view ->
+        listOf(button, recordButton, settingsButton, closeButton).forEach { view ->
             val pixels = dp(size)
             view.layoutParams = LinearLayout.LayoutParams(pixels, pixels)
         }

@@ -25,7 +25,7 @@ In Settings, configure the capture method, then tap **Start** on the main screen
 Approve display-over-other-apps permission yourself when prompted.
 
 - Drag any icon to reposition the panel. Position is remembered across sessions.
-- Three equally sized controls; default toolbar height is 56 dp (30% less than preview 1).
+- Four equally sized controls; default toolbar height is 56 dp (30% less than preview 1).
 - Camera: hide the panel, wait for the configured timer (default 1 s),
   take one screenshot, then restore the panel. Cancel via its notification.
 - Video camera: start an advanced recording. The toolbar immediately becomes
@@ -35,6 +35,9 @@ Approve display-over-other-apps permission yourself when prompted.
   remains unavailable in Standard mode.
 - Gear: remove the panel and open the app's main screen. A running advanced recording
   also has a Stop notification; opening Settings does not discard its video.
+- X: close the floating controls without opening the app. In Standard mode this
+  also ends the consented screen-capture session. Dragging X moves the toolbar,
+  like the other normal icons. During recording only the compact Stop remains.
 - Opacity defaults to 50%, adjustable from 20–100%; icon size is configurable.
 - Screenshot and recording countdowns are separately adjustable from 0–60 s.
   A zero-second screenshot still briefly hides the overlay for composition.

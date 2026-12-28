@@ -22,8 +22,8 @@ android {
         applicationId = "com.silvershadow.ezscreenshot"
         minSdk = 31
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.1.0-preview.2"
+        versionCode = 3
+        versionName = "0.1.0-preview.3"
         testInstrumentationRunner = "com.silvershadow.ezscreenshot.PrivateStorageInstrumentation"
         // Conscrypt also ships 32-bit x86, which no phone uses.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }

@@ -18,4 +18,9 @@ class FloatingGeometryTest {
         assertEquals(1, CaptureOptions.DEFAULT_SCREENSHOT_DELAY)
         assertEquals(1f, CaptureOptions.safeScale(Float.NaN))
     }
+    @Test fun fourButtonsFitNarrowPhoneAtLargestScale() {
+        val width = 4 * FloatingGeometry.buttonSize(1.4f) + 2 * FloatingGeometry.PADDING
+        assertTrue(width <= 320 - 12) // retain the two 6dp edge margins
+        assertEquals(56, FloatingGeometry.panelHeight(1f))
+    }
 }

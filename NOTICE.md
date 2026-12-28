@@ -16,6 +16,7 @@ capture serialization, cancellation, lifecycle and private-thumbnail fixes;
 private image/video rename, confirmed deletion and copy-to-gallery export;
 preview 2: compact equal controls, recording Stop mode, Home Start/Stop,
 one-second screenshot default, consistent section styling and badge-free channels;
+preview 3: direct X close control without opening the app;
 separate release/source packaging, tests and update-feed isolation. See source
 and the audit results for the precise tested behavior and limitations.
 
