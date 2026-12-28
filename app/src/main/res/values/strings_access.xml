@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- "own_x" replaces "x" while the app uses its own helper; see HelperAccess.text -->
-    <string name="own_watcher_title_blocked">Waiting for the helper</string>
-    <string name="own_watcher_body_shizuku">Watching is switched on, but the helper is not running. Start it and watching begins by itself.</string>
-    <string name="own_watcher_body_permission">Watching is switched on, but the helper is not ready.</string>
+    <string name="own_watcher_title_blocked">Auto Capture: Waiting</string>
+    <string name="own_watcher_body_shizuku">Auto Capture is enabled, but the helper is not running. It will resume after you start the helper.</string>
+    <string name="own_watcher_body_permission">Auto Capture is enabled, but the helper is not ready.</string>
     <string name="own_watcher_body_starting">Connecting to the helper.</string>
     <string name="own_status_shizuku">Helper</string>
     <string name="own_status_waiting">Waiting for the helper</string>
@@ -15,7 +15,7 @@
     <string name="own_shizuku_permission_missing">The helper is not ready. Open EZ ScreenShot and start it.</string>
     <string name="own_watcher_permission_title">Helper not ready</string>
     <string name="own_watcher_waiting_title">Waiting for the helper</string>
-    <string name="own_watcher_waiting_text">Tap to start it. Watching resumes once it is running</string>
+    <string name="own_watcher_waiting_text">Tap to start it. Auto Capture resumes once it is running</string>
     <string name="own_watcher_starting_text">Connecting to the helper…</string>
     <string name="own_tile_waiting">Waiting for the helper</string>
     <string name="own_rec_error_connect">The recorder could not be started. Check that the helper is running and try again.</string>
@@ -72,8 +72,8 @@
     <string name="access_error_no_report">The helper was started but did not answer. Try again.</string>
     <string name="access_error_other">Could not connect to Wireless debugging. Turn it off and on, then try again.</string>
     <!-- The choice between the two ways -->
-    <string name="method_title">How EZ ScreenShot gets access</string>
-    <string name="method_own">Built in</string>
+    <string name="method_title">Capture Service</string>
+    <string name="method_own">Built-in Helper</string>
     <string name="method_own_detail">No other app needed. Uses Wireless debugging.</string>
     <string name="method_shizuku">Shizuku</string>
     <string name="method_shizuku_detail">For people who already use the Shizuku app.</string>

@@ -3,14 +3,14 @@
 
     <!-- Home -->
     <string name="status_protected_screens">Protected screens</string>
-    <string name="watcher_title_on">Watching is on</string>
-    <string name="watcher_title_off">Watching is off</string>
-    <string name="watcher_title_blocked">Waiting for Shizuku</string>
-    <string name="watcher_title_starting">Starting…</string>
-    <string name="watcher_body_on">Take a screenshot in any protected app. Find saved media in Gallery.</string>
-    <string name="watcher_body_off">Turn it on, then take a screenshot in any protected app.</string>
-    <string name="watcher_body_shizuku">Watching is switched on, but Shizuku has stopped. Start Shizuku and watching begins by itself.</string>
-    <string name="watcher_body_permission">Watching is switched on, but Shizuku needs your permission. Allow it and watching begins by itself.</string>
+    <string name="watcher_title_on">Auto Capture: On</string>
+    <string name="watcher_title_off">Auto Capture: Off</string>
+    <string name="watcher_title_blocked">Auto Capture: Waiting</string>
+    <string name="watcher_title_starting">Auto Capture: Starting</string>
+    <string name="watcher_body_on">Use your normal screenshot shortcut. Saved images appear in Gallery.</string>
+    <string name="watcher_body_off">Enable Auto Capture to use your normal screenshot shortcut on supported protected screens.</string>
+    <string name="watcher_body_shizuku">Auto Capture is enabled, but Shizuku is not running. It will resume after you start Shizuku.</string>
+    <string name="watcher_body_permission">Auto Capture is enabled, but Shizuku permission is required. Grant access to resume.</string>
     <string name="watcher_body_starting">Connecting to Shizuku.</string>
     <string name="shizuku_detail_needed">Needed to take captures</string>
     <string name="action_capture_delayed">Capture in %1$d s</string>
@@ -19,19 +19,19 @@
     <string name="capture_countdown_hint">Switch to the app you want to capture.</string>
     <string name="your_captures">Your captures (%1$d)</string>
     <string name="capture_today">Today, %1$s</string>
-    <string name="setup_complete">Setup complete</string>
-    <string name="setup_finish">Finish setup</string>
+    <string name="settings_setup">Permissions &amp; Setup</string>
+    <string name="settings_usage_guide">Usage Guide</string>
     <string name="settings_how_it_works_detail">Steps, and what triggers a capture</string>
     <string name="section_open">Open</string>
     <string name="section_closed">Closed</string>
     <string name="status_title">Status</string>
     <string name="status_shizuku">Shizuku</string>
-    <string name="status_watcher">Watcher</string>
+    <string name="status_watcher">Auto Capture</string>
     <string name="status_connected">Connected</string>
     <string name="status_permission_needed">Permission needed</string>
     <string name="status_not_running">Not running</string>
-    <string name="watcher_started">Watching started</string>
-    <string name="watcher_stopped">Watching stopped</string>
+    <string name="watcher_started">Auto Capture enabled</string>
+    <string name="watcher_stopped">Auto Capture disabled</string>
     <string name="shizuku_detail">Lets the app take the capture</string>
     <string name="protected_detail_supported">Works on this Android version</string>
     <string name="protected_detail_unsupported">Not available on this Android version</string>
@@ -48,9 +48,9 @@
     <string name="action_allow">Allow</string>
     <string name="finish_setup_one">Finish setup (1 step left)</string>
     <string name="finish_setup_many">Finish setup (%1$d steps left)</string>
-    <string name="action_start_watching">Start Watching</string>
-    <string name="action_stop_watching">Stop Watching</string>
-    <string name="hint_watching_off">You can also turn watching on from the Quick Settings tile or the home-screen widget.</string>
+    <string name="action_start_watching">Enable Auto Capture</string>
+    <string name="action_stop_watching">Disable Auto Capture</string>
+    <string name="hint_watching_off">You can also enable Auto Capture from its Quick Settings tile or home-screen widget.</string>
     <string name="hint_watching_on">Take a screenshot normally. If the app blocks screenshots, EZ ScreenShot captures it automatically.</string>
     <string name="no_captures_title">No captures yet</string>
     <string name="no_captures_body">Take a screenshot using your selected capture mode. It will appear here.</string>
@@ -70,7 +70,7 @@
     <string name="setup_boot_detail">In Shizuku, turn on Start on boot so it comes back after a restart. EZ ScreenShot cannot check this setting, so tap Done once it is on.</string>
     <string name="action_done">Done</string>
     <string name="setup_battery_title">Let EZ ScreenShot run in the background</string>
-    <string name="setup_battery_detail">Stops the phone from closing the watcher to save battery.</string>
+    <string name="setup_battery_detail">Allows Auto Capture to keep running in the background.</string>
     <string name="setup_battery_shizuku_title">Let Shizuku run in the background</string>
     <string name="setup_battery_shizuku_detail">In Shizuku\'s app info, open Battery and allow background activity.</string>
     <string name="action_open_app_info">Open app info</string>
@@ -78,29 +78,29 @@
     <string name="done_description">Done</string>
 
     <!-- Settings -->
-    <string name="settings_captures">Save captures to</string>
+    <string name="settings_captures">Storage Location</string>
     <string name="storage_gallery">Gallery</string>
     <string name="storage_gallery_detail">Pictures/Screenshots, videos in Movies/EZ ScreenShot. Other apps can see them.</string>
     <string name="storage_app">EZ ScreenShot only</string>
     <string name="storage_app_detail">Hidden from gallery and other apps.</string>
-    <string name="settings_appearance">Appearance</string>
-    <string name="settings_privacy">Privacy</string>
+    <string name="settings_appearance">App Theme</string>
+    <string name="settings_privacy">Capture Privacy</string>
     <string name="allow_screenshots_title">Allow screenshots of EZ ScreenShot</string>
     <string name="allow_screenshots_detail">When off, this app is hidden from screenshots, recordings and recent apps.</string>
     <string name="settings_how_it_works">How it works</string>
     <string name="settings_triggers">What triggers a capture</string>
-    <string name="settings_about">About</string>
+    <string name="settings_about">About EZ ScreenShot</string>
     <string name="how_it_works_1">1. Start Shizuku (needs Wireless debugging in Developer options)</string>
     <string name="how_it_works_2">2. Grant EZ ScreenShot permission in this app</string>
-    <string name="how_it_works_3">3. Turn on watching on the home screen</string>
+    <string name="how_it_works_3">3. Enable Auto Capture on Home</string>
     <string name="how_it_works_4">4. Use your phone normally, take screenshots with your regular buttons</string>
     <string name="how_it_works_5">5. When a protected app is detected, EZ ScreenShot captures it automatically</string>
     <string name="help_title">How it works</string>
     <string name="help_step_1">1. Start Shizuku and allow EZ ScreenShot.</string>
-    <string name="help_step_2">2. Turn on watching.</string>
+    <string name="help_step_2">2. Enable Auto Capture.</string>
     <string name="help_step_3">3. Press your normal screenshot buttons in a protected app, or use the floating camera. Find saved media in Gallery using the top icon on Home.</string>
     <string name="help_close">Got it</string>
-    <string name="triggers_detail">The watcher detects your normal screenshot action (power + volume down, three-finger swipe, etc.) and checks if the foreground app blocks screenshots. Only then does it capture.</string>
+    <string name="triggers_detail">Auto Capture detects supported screenshot shortcuts (power + volume down, three-finger swipe, etc.) and checks whether the foreground app blocks screenshots. Only then does it capture. Shortcut support depends on your firmware.</string>
     <string name="about_more_apps">More apps</string>
     <string name="about_more_apps_value">EZ Apps</string>
     <string name="about_more_apps_url" translatable="false">https://ezapp.store/</string>
@@ -120,12 +120,10 @@
     <string name="about_android12_note">Standard screenshots work on Android 12+. Advanced protected capture and recording require Android 14+ and compatible firmware. DRM video is not supported.</string>
 
     <!-- Diagnostic report -->
-    <string name="settings_feedback">Feedback</string>
-    <string name="settings_feedback_detail">Something not working? Create a report and send it by email or any other app.</string>
-    <string name="settings_logging_on">Logging is on.</string>
+    <string name="diagnostics_tools">Diagnostic Tools</string>
     <string name="action_create_report">Create report</string>
     <string name="action_report">Report</string>
-    <string name="report_title">EZ ScreenShot report</string>
+    <string name="report_title">Diagnostic Report</string>
     <string name="report_intro">Pick what went wrong and follow the steps under it. The report never includes your pictures, videos or what was on the screen, and nothing is sent until you send it yourself.</string>
     <string name="report_question">What went wrong?</string>
     <string name="report_problem_black">The picture is black</string>
@@ -134,7 +132,7 @@
     <string name="report_problem_unwanted">It took a picture I didn\'t ask for</string>
     <string name="report_problem_other">Something else, or just feedback</string>
     <string name="report_steps_black">1. Tap Start logging below.\n2. Open the app that gives a black picture and take a screenshot the way you normally do.\n3. Use the floating camera to capture the same screen. Enable the controls from Home first if needed.\n4. Look at both pictures in Gallery and write below which one was black.\n5. Turn on Include app names if you are fine with sharing the app\'s name, then send the report.</string>
-    <string name="report_steps_nothing">1. Check that Home says Watching is on.\n2. Tap Start logging below.\n3. Open the app and press power + volume down.\n4. If you normally swipe or use another way, do that too.\n5. Use the floating camera on the same screen.\n6. Come back here and send the report.</string>
+    <string name="report_steps_nothing">1. Check that Home says Auto Capture: On.\n2. Tap Start logging below.\n3. Open the app and press power + volume down.\n4. If you normally swipe or use another way, do that too.\n5. Use the floating camera on the same screen.\n6. Come back here and send the report.</string>
     <string name="report_steps_error">1. Tap Start logging below.\n2. Do the same thing again until the error appears.\n3. Use the floating camera to capture the same screen.\n4. Come back here and send the report. The error text is included.</string>
     <string name="report_steps_unwanted">1. Tap Start logging below.\n2. Use your phone as you did when it happened, without taking screenshots yourself.\n3. When an unwanted picture appears, come back here.\n4. Write below what you were doing, then send the report.</string>
     <string name="report_steps_other">For feedback or an idea, write it below and send. Logging is not needed.\n\nFor a problem, tap Start logging below, make it happen again, then come back here and send the report.</string>
@@ -184,7 +182,7 @@
     <!-- Notifications -->
     <string name="channel_result">Screenshot taken</string>
     <string name="channel_failure">Screenshot failures</string>
-    <string name="channel_watcher">Screenshot watcher</string>
+    <string name="channel_watcher">Auto Capture</string>
     <string name="notification_taken_title">Screenshot taken</string>
     <string name="notification_taken_text">Saved to %1$s. Tap to view.</string>
     <string name="notification_failed_title">Screenshot failed</string>
@@ -192,13 +190,13 @@
     <string name="action_delete">Delete</string>
     <string name="screenshot_deleted">Screenshot deleted</string>
     <string name="screenshot_delete_failed">Could not delete the screenshot</string>
-    <string name="watcher_active_title">EZ ScreenShot is watching</string>
+    <string name="watcher_active_title">Auto Capture is active</string>
     <string name="watcher_active_text">Take a screenshot normally — protected screens are captured automatically</string>
     <string name="watcher_permission_title">Shizuku permission needed</string>
     <string name="watcher_permission_text">Tap to open EZ ScreenShot and allow it</string>
     <string name="watcher_waiting_title">Waiting for Shizuku</string>
-    <string name="watcher_waiting_text">Tap to open Shizuku. Watching resumes once it is running</string>
-    <string name="watcher_starting_title">EZ ScreenShot is starting</string>
+    <string name="watcher_waiting_text">Tap to open Shizuku. Auto Capture resumes once it is running</string>
+    <string name="watcher_starting_title">Auto Capture is starting</string>
     <string name="watcher_starting_text">Connecting to Shizuku…</string>
     <string name="action_turn_off">Turn off</string>
 
@@ -223,12 +221,12 @@
     <string name="deleted_captures">Deleted %1$d captures</string>
 
     <!-- Tiles / widget -->
-    <string name="widget_description">Turn the screenshot watcher on or off</string>
-    <string name="widget_label">EZ ScreenShot watcher</string>
-    <string name="tile_watcher">Snap watcher</string>
-    <string name="tile_watching">Watching</string>
+    <string name="widget_description">Enable or disable Auto Capture</string>
+    <string name="widget_label">EZ ScreenShot Auto Capture</string>
+    <string name="tile_watcher">Auto Capture</string>
+    <string name="tile_watching">On</string>
     <string name="tile_waiting">Waiting for Shizuku</string>
-    <string name="widget_content_description">EZ ScreenShot watcher: %1$s. Tap to turn %2$s.</string>
+    <string name="widget_content_description">EZ ScreenShot Auto Capture: %1$s. Tap to turn %2$s.</string>
     <string name="widget_turn_on">on</string>
     <string name="widget_turn_off">off</string>
 
@@ -241,7 +239,7 @@
     <string name="record_countdown">Starting in %1$d. Tap to cancel</string>
     <string name="record_stop">Stop recording (%1$s)</string>
     <string name="record_saving">Saving video…</string>
-    <string name="settings_recording">Screen recording</string>
+    <string name="settings_recording">Recording Quality</string>
     <string name="recording_fps">Frame rate</string>
     <string name="fps_title">%1$d frames a second</string>
     <string name="fps_15_detail">Best for phones with less memory</string>

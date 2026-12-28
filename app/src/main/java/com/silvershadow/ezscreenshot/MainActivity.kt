@@ -174,9 +174,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (intent?.action == OPEN_SETTINGS) settingsRequest++
-        else if (intent?.action == OPEN_HOME) settingsRequest = -1
-        if (intent?.action == OPEN_HOME || intent?.action == OPEN_SETTINGS) FloatingCaptureService.stop(this)
+        settingsRequest = savedInstanceState?.getInt(NAV_REQUEST) ?: 0
+        applyNavigationRequest(intent)
         AppNotifications.migrate(this)
         // The app shows thumbnails of protected captures; keep them out of recents and casting
         // unless the owner explicitly allows screenshots of EZ ScreenShot itself.
@@ -200,6 +199,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt(NAV_REQUEST, settingsRequest)
+        super.onSaveInstanceState(outState)
+    }
+
     override fun onResume() {
         super.onResume()
         // Some phones kill the whole app when it leaves the recent apps; Android then does not restart
@@ -211,12 +215,24 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.action == OPEN_SETTINGS) settingsRequest = kotlin.math.abs(settingsRequest) + 1
-        else if (intent.action == OPEN_HOME) settingsRequest = -(kotlin.math.abs(settingsRequest) + 1)
-        if (intent.action == OPEN_HOME || intent.action == OPEN_SETTINGS) FloatingCaptureService.stop(this)
+        applyNavigationRequest(intent)
+    }
+
+    private fun applyNavigationRequest(incoming: Intent?) {
+        if (incoming == null) return
+        settingsRequest = when (incoming.action) {
+            OPEN_SETTINGS -> kotlin.math.abs(settingsRequest) + 1
+            OPEN_HOME -> -(kotlin.math.abs(settingsRequest) + 1)
+            else -> return
+        }
+        FloatingCaptureService.stop(this)
+        // Consume this one-shot action. Recreating the Activity must not replay it, while
+        // a genuinely new request must still take precedence over a restored screen.
+        setIntent(Intent(incoming).setAction(null))
     }
 
     companion object {
+        private const val NAV_REQUEST = "ez.navigation.request"
         const val OPEN_SETTINGS = "com.silvershadow.ezscreenshot.OPEN_SETTINGS"
         const val OPEN_HOME = "com.silvershadow.ezscreenshot.OPEN_HOME"
     }
@@ -235,13 +251,15 @@ private enum class Screen { Home, Gallery, Settings }
 private fun App(refreshKey: Int, theme: ThemeMode, settingsRequest: Int, onTheme: (ThemeMode) -> Unit, onChanged: () -> Unit) {
     // Saveable: picking Light/Dark recreates the activity, and we want to stay on Settings.
     var screen by rememberSaveable { mutableStateOf(if (settingsRequest > 0) Screen.Settings else Screen.Home) }
-    val context = LocalContext.current
+    var handledRequest by rememberSaveable { mutableIntStateOf(settingsRequest) }
     LaunchedEffect(settingsRequest) {
-        if (settingsRequest > 0) screen = Screen.Settings
-        else if (settingsRequest < 0) screen = Screen.Home
+        // Consume each new external request once; configuration changes restore the current screen.
+        if (settingsRequest != handledRequest) {
+            handledRequest = settingsRequest
+            if (settingsRequest > 0) screen = Screen.Settings
+            else if (settingsRequest < 0) screen = Screen.Home
+        }
     }
-    // refreshKey changes on resume; the check itself runs at most once a day, and only if switched on.
-    LaunchedEffect(refreshKey) { Updates.checkIfDue(context) }
     Crossfade(targetState = screen, label = "screen") { s ->
         when (s) {
             Screen.Home -> HomeScreen(refreshKey, onChanged, onSettings = { screen = Screen.Settings }, onGallery = { screen = Screen.Gallery })
@@ -330,8 +348,6 @@ private fun HomeScreen(refreshKey: Int, onChanged: () -> Unit, onSettings: () ->
                         },
                     )
                 }
-
-                UpdateCard()
 
                 FloatingControls(onChanged)
 
@@ -1467,7 +1483,7 @@ private fun SetupSection(steps: List<SetupStep>) {
     val complete = next == -1
     val attention = LocalAttentionColors.current
     FoldingSection(
-        title = stringResource(if (complete) R.string.setup_complete else R.string.setup_finish),
+        title = stringResource(R.string.settings_setup),
         detail = stringResource(R.string.setup_progress, steps.count { it.done }, steps.size),
         initiallyOpen = !complete,
         container = if (complete) MaterialTheme.colorScheme.surfaceVariant else attention.container,
@@ -1787,7 +1803,7 @@ private fun SettingsScreen(refreshKey: Int, theme: ThemeMode, onTheme: (ThemeMod
             }
 
             FoldingSection(
-                title = stringResource(R.string.settings_how_it_works),
+                title = stringResource(R.string.settings_usage_guide),
                 detail = stringResource(R.string.settings_how_it_works_detail),
                 initiallyOpen = false,
             ) {
@@ -1809,28 +1825,6 @@ private fun SettingsScreen(refreshKey: Int, theme: ThemeMode, onTheme: (ThemeMod
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(stringResource(R.string.triggers_detail), fontSize = 14.sp)
-                    }
-                }
-            }
-
-            SettingsSection(stringResource(R.string.settings_updates)) { UpdatesSection() }
-
-            SettingsSection(stringResource(R.string.settings_feedback)) {
-                var loggingOn by remember { mutableStateOf(Diagnostics.isOn(context)) }
-                Text(
-                    (if (loggingOn) stringResource(R.string.settings_logging_on) + " " else "") +
-                        stringResource(R.string.settings_feedback_detail),
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(4.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    FilledTonalButton(onClick = { showReport = true }) { Text(stringResource(R.string.action_create_report)) }
-                    if (loggingOn) {
-                        OutlinedButton(onClick = {
-                            Diagnostics.stop(context)
-                            loggingOn = false
-                        }) { Text(stringResource(R.string.action_stop_logging)) }
                     }
                 }
             }
@@ -1875,6 +1869,7 @@ private fun SettingsScreen(refreshKey: Int, theme: ThemeMode, onTheme: (ThemeMod
                 Text(stringResource(R.string.fork_credit), fontSize = 14.sp)
                 AboutLink(R.string.about_source, R.string.about_source_value, R.string.about_source_url)
                 AboutLink(R.string.about_licence, R.string.about_licence_value, R.string.about_licence_url)
+                OutlinedButton(onClick = { showReport = true }) { Text(stringResource(R.string.diagnostics_tools)) }
                 Text(
                     stringResource(R.string.about_responsible_title),
                     modifier = Modifier.padding(top = 14.dp, bottom = 4.dp),

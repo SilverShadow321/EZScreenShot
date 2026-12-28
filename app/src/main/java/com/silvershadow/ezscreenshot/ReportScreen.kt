@@ -49,6 +49,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -64,6 +65,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Each problem with the steps that show it best. */
 private val PROBLEMS = listOf(
@@ -85,6 +89,8 @@ fun ReportScreen(onDismiss: () -> Unit) {
     var includeNames by rememberSaveable { mutableStateOf(false) }
     var logging by remember { mutableStateOf(Diagnostics.isOn(context)) }
     var hasLog by remember { mutableStateOf(Diagnostics.hasLog(context)) }
+    val scope = rememberCoroutineScope()
+    var stoppingLog by remember { mutableStateOf(false) }
     var details by remember { mutableStateOf<String?>(null) }
     // Coming back after the tests must show the new events.
     var resumes by remember { mutableIntStateOf(0) }
@@ -220,9 +226,15 @@ fun ReportScreen(onDismiss: () -> Unit) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (logging) {
                         OutlinedButton(onClick = {
-                            Diagnostics.stop(context)
-                            logging = false
-                        }) { Text(stringResource(R.string.action_stop_logging)) }
+                            stoppingLog = true
+                            scope.launch {
+                                try {
+                                    // Flushing pending file writes must not block the UI thread.
+                                    withContext(Dispatchers.IO) { Diagnostics.stop(context) }
+                                    logging = false
+                                } finally { stoppingLog = false }
+                            }
+                        }, enabled = !stoppingLog) { Text(stringResource(R.string.action_stop_logging)) }
                     } else {
                         Button(onClick = {
                             Diagnostics.start(context)

@@ -19,6 +19,8 @@ one-second screenshot default, consistent section styling and badge-free channel
 preview 3: direct X close control without opening the app;
 0.1.0: separate Gallery, simplified Home, uniform Settings headings and
 app-owned recording-layer exclusion with fail-closed hidden-control fallback;
+0.1.1: streamlined Settings, Auto Capture terminology, removed in-app updater
+and Feedback section, and non-blocking diagnostic log-stop action;
 separate release/source packaging, tests and update-feed isolation. See source
 and the audit results for the precise tested behavior and limitations.
 

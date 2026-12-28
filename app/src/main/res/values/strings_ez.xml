@@ -1,11 +1,11 @@
 <resources>
     <string name="gallery">Gallery</string>
-    <string name="active_recording">Active recording</string>
+    <string name="active_recording">Recording Status</string>
     <string name="recording_stop_notification">The floating Stop control is hidden to keep this video clean. Stop recording from the notification or Quick Settings.</string>
     <string name="recording_stop_notification_short">Floating control hidden · Stop here or in Quick Settings</string>
     <string name="standard_help_1">1. Choose Standard Android in Settings. No debugging or Shizuku is required.</string>
     <string name="standard_help_2">2. Tap Start on Home, then approve Android screen capture for this session.</string>
-    <string name="standard_help_3">3. Tap the floating camera and switch to your content during the timer. Open Gallery using the top icon to view the image. Protected content stays hidden. Automatic watching and video need an advanced helper.</string>
+    <string name="standard_help_3">3. Tap the floating camera and switch to your content during the timer. Open Gallery using the top icon to view the image. Protected content stays hidden. Auto Capture and recording need an advanced helper.</string>
     <string name="recording_advanced_only">Recording needs Android 14+ and the built-in helper or Shizuku capture method.</string>
     <string name="rename_capture">Rename</string>
     <string name="capture_name">Name</string>
@@ -20,16 +20,15 @@
     <string name="floating_hint_short">Camera: screenshot. Video: record. Gear: app. Drag any icon to move; opacity and timers are in Settings.</string>
     <string name="notifications_required">Allow EZ ScreenShot notifications first, so you can cancel a hidden countdown or stop recording.</string>
     <string name="rec_start">Start screen recording</string>
-    <string name="capture_method">Capture method</string>
+    <string name="capture_method">Capture Mode</string>
     <string name="mode_busy">Finish the recording or screenshot countdown before switching capture methods.</string>
-    <string name="capture_method_hint">Standard: no debugging, screenshots only, protected content stays hidden. Built in: one-time Wireless Debugging pairing and helper restart after reboot. Shizuku: use your existing Shizuku installation. Advanced recording and screenshot watching are available with either helper, Android 14+. DRM video is not supported.</string>
+    <string name="capture_method_hint">Standard: screenshots without debugging; protected content stays hidden. Built-in Helper: one-time Wireless Debugging pairing and helper restart after reboot. Shizuku: use your existing Shizuku installation. Auto Capture and recording require either helper, Android 14+ and compatible firmware. DRM video is not supported.</string>
     <string name="standard_title">Standard Android — no debugging</string>
-    <string name="standard_detail">Approve Android screen capture for each session. No Shizuku or Wireless Debugging. Protected windows may be blank. Screenshots only; automatic watching and recording need an advanced helper. The capture surface is detached while idle.</string>
+    <string name="standard_detail">Approve Android screen capture for each session. No Shizuku or Wireless Debugging. Protected windows may be blank. Screenshots only; Auto Capture and recording need an advanced helper. The capture surface is detached while idle.</string>
     <string name="standard_approve">Approve screen capture</string>
     <string name="standard_failed">Android screen capture could not start. Approve a new session and try again.</string>
     <string name="standard_stop">Stop screen-capture session</string>
     <string name="standard_notification">Screen-capture permission is active. Only explicit screenshot requests are saved.</string>
-    <string name="updates_not_configured">Updates are not published for this preview yet. Install only an EZ ScreenShot APK signed by its developer; Secure Snap releases are a different app.</string>
     <string name="fork_credit">EZ ScreenShot is a modified GPL-3.0 fork of Secure Snap by Sazen Labs. Modified 28 December 2026: standard Android capture, floating controls, timers and reliability fixes. Matching source and the GPL licence accompany this APK.</string>
     <string name="floating_title">Floating controls</string>
     <string name="floating_start_short">Start</string>
@@ -46,10 +45,10 @@
     <string name="floating_notification">Drag or tap the floating button. Tap Stop to remove it.</string>
     <string name="floating_stop">Stop floating button</string>
     <string name="floating_start_failed">Could not show the floating button. Check overlay permission and try again.</string>
-    <string name="floating_appearance">Floating button appearance</string>
+    <string name="floating_appearance">Floating Controls</string>
     <string name="floating_opacity">Opacity: %1$d%%</string>
     <string name="floating_size">Size: %1$d%%</string>
-    <string name="timer_title">Capture timers</string>
+    <string name="timer_title">Capture Delay</string>
     <string name="timer_seconds_short">%1$d s</string>
     <string name="percent_short">%1$d%%</string>
     <string name="opacity_label">Opacity</string>

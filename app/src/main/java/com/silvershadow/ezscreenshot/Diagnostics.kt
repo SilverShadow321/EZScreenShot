@@ -174,7 +174,7 @@ object Diagnostics {
         val power = context.getSystemService(PowerManager::class.java)
         val notifications = context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
         head.appendLine(
-            "Watching: ${if (LogcatWatcher.isEnabled(context)) "on" else "off"}, state ${LogcatWatcher.state}, " +
+            "Auto Capture: ${if (LogcatWatcher.isEnabled(context)) "on" else "off"}, state ${LogcatWatcher.state}, " +
                 "battery limits ${if (power.isIgnoringBatteryOptimizations(context.packageName)) "off" else "on"}, " +
                 "notifications ${if (notifications) "on" else "off"}",
         )

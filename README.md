@@ -63,7 +63,7 @@ starts the overlay or Standard session automatically after reboot.
 
 ## Gallery and recording
 
-Home contains the floating Start/Stop control, watcher/access status and How
+Home contains the floating Start/Stop control, Auto Capture/access status and How
 it works. There are no in-app Capture/Record start buttons. Open **Gallery**
 with the image icon beside Settings; its top-left back arrow returns Home.
 All saved images/videos, selection and viewer actions live there. Media
@@ -83,15 +83,15 @@ invalid/path-like rename targets are rejected, never overwritten.
   Uninstalling or clearing app data deletes private captures. Export first.
 - Advanced recording: Android 14+, no audio, 15/20/30 fps, maximum 120 s.
   Stops on screen-off, low memory/storage or capture failure.
-- Advanced automatic screenshot watching, Quick Settings tiles, watcher widget,
+- Auto Capture for supported screenshot shortcuts, Quick Settings tiles, widget,
   themes and user-controlled local diagnostic reports remain available.
 
 Captures stay local. No account, analytics or automatic upload. Diagnostics
 are off until enabled; reports are only shared by an explicit user action.
 The app protects its own gallery window by default; this is configurable.
-Update checking reads the EZ Apps Store catalog, manually or optionally once
-per day when opened. It compares Android version codes (including previews),
-never installs automatically and never offers upstream Secure Snap APKs.
+There is no built-in update checker, background update request or update
+prompt. Install updates through EZ Apps Store. The Feedback section is removed;
+optional local diagnostic tools remain under About EZ ScreenShot.
 
 ## Build
 
