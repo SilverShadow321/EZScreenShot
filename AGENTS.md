@@ -24,6 +24,18 @@
 
 ## History
 
+### 2026-12-29 - 0.2.5 publication verified live
+
+Frozen source/tag `055f2c0ce62d6707bd5542eb2dcb511fc28e0781` / `ez-v0.2.5`. Final Build.ps1 passed in 27 seconds with runtime tasks up-to-date: original package/signer, non-debuggable 0.2.5/code 13, 59 passing JVM tests and zero lint errors (92 warnings, 6 hints). Final classes.dex/classes2.dex, AndroidManifest.xml and resources.arsc matched the fully tested header-spacing candidate byte-for-byte. Embedded VCS metadata matched the frozen commit. All 139 source entries matched frozen working bytes and selected privacy checks. The pulled installed APK hash matched delivery. Complete exact-delivery English floating navigation/configuration/Gallery/Stop/X/remembered-launch smoke passed; no existing media was modified. The crash buffer had no production-app entry.
+
+- APK SHA-256: `8a77cdaf697ac1eb0fa4b9570ec1820d7bfc954a3058f21d5932ab5d092d910c`
+- Original source ZIP SHA-256: `9283b3c8d2bd9c273ef2905cbb27b7ced68b84765f35449870c9be9267b270ff`
+- Store source ZIP SHA-256: `14d7c237141e478c0880fc39e6b5f3075a3cc0725c1b76a85831d81f3c1d7f6f`
+
+The own-repository GitHub release is stable/public; both reported asset digests and the remote tag commit match the frozen receipt/source. No upstream repository was pushed or changed. Official Publish-App verified all 18 APKs, pinned repository signature/index hashes and public-file checks. Catalog commit `8edee00268ff98e17d6577e059f1754e55a9982d` preserves all 17 other app records semantically. Public source preserves every one of the 139 original entries byte-for-byte, adding only PUBLIC-SOURCE-NOTICE.md; source is linked directly as a ZIP beside the APK, not an owner-repository link. The former current APK is replaced; previous releases remain recoverable through GitHub/history.
+
+Canonical Pages run `52486541720` and custom-site run `52486545129` both succeeded for that exact catalog commit. Downloaded catalog JSON, APK and source ZIP from canonical Pages and ezapp.store: all six live hashes matched local public artifacts. Testing restored English, normal font, 720x1560/280-density setup and Home, with no active app service, then closed only emulator-5562. The one-time 4GB launch did not edit AVD configuration. Existing demo media and the new test screenshots/videos remain; physical-device data and other emulators were not operated. Internal targeted audit remains 9.0/10 with the limits above. This is post-publication documentation only: preserve the frozen tag, APK, source ZIP and receipt; do not rebuild for this entry.
+
 ### 2026-12-29 - 0.2.5 floating navigation / remembered startup audit: 9.0/10
 
 Gear opens Settings directly; the new Gallery icon sits between Video and Settings. Both are temporary app visits: keep the service/Standard consent enabled, hide the full panel while an app Activity is visible, and restore it on leaving. External navigation uses a saved target plus one-shot request serial, including cold Gallery entry and configuration recreation. Floating X closes controls and the hidden main task, remembering floating startup; App X on Home/Settings/Gallery/viewer closes UI and selects app startup. Home Start/Stop also records the choice. Fresh installs default to app startup. Only a normal launcher entry restores a chosen toolbar, through the normal permission/setup flow; explicit navigation and configuration changes do not trigger restoration. No automatic capture/recording or boot overlay start was added.
