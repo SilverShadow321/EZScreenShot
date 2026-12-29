@@ -35,11 +35,9 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.SecureFlagPolicy
 import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.media.MediaPlayer
@@ -664,7 +662,7 @@ internal fun HelpDialog(unsupported: Boolean, onDismiss: () -> Unit) {
             HelpContent(unsupported, Modifier.verticalScroll(rememberScrollState()))
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.help_close)) }
+            DialogActionButton(stringResource(R.string.help_close), onClick = onDismiss)
         },
     )
 }
@@ -717,13 +715,13 @@ internal fun CaptureCard(
         duration == null -> stringResource(R.string.video_content_description, time)
         else -> stringResource(R.string.video_content_description_length, time, duration)
     }
-
+    val selectedState = selected
     Card(
         modifier = modifier.combinedClickable(
             onClick = onClick,
             onLongClick = onLongClick,
             role = Role.Button,
-        ),
+        ).semantics { if (selecting) this.selected = selectedState },
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         shape = RoundedCornerShape(16.dp),
     ) {
@@ -835,21 +833,14 @@ internal fun CaptureViewer(
     val deleteFailedMessage =
         stringResource(if (video) R.string.video_delete_failed else R.string.screenshot_delete_failed)
 
-    // The viewer is a separate window, so it is told to be secure the same way as the Activity.
+    // The viewer shares the Activity's window and its existing privacy flags.
     val allowOwnScreenshots = AppPrivacy.allowsOwnScreenshots(context)
 
     BackHandler(onBack = onDismiss)
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false,
-            securePolicy = if (allowOwnScreenshots) SecureFlagPolicy.SecureOff else SecureFlagPolicy.SecureOn,
-        ),
-    ) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        // A Dialog is a separate window. Own its safe area instead of relying on OEM decor fitting.
+        // Use the Activity's real constraints. Older Compose full-screen Dialog measurement can
+        // exceed the actual window on edge-to-edge Android/OEM configurations.
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
         Column(
             Modifier.fillMaxSize(),
@@ -866,6 +857,8 @@ internal fun CaptureViewer(
                         stringResource(if (video) R.string.viewer_title_video else R.string.viewer_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         current?.let { stringResource(R.string.viewer_metadata, relativeTime(context, it.date), location) } ?: "",
@@ -912,15 +905,15 @@ internal fun CaptureViewer(
         }
         }
         }
-    }
-
     if (confirm) {
         AlertDialog(
             onDismissRequest = { confirm = false },
             title = { Text(stringResource(R.string.viewer_delete_title)) },
             text = { Text(stringResource(R.string.viewer_delete_body, location)) },
             confirmButton = {
-                TextButton(
+                DialogActionButton(
+                    label = stringResource(R.string.viewer_delete_confirm),
+                    destructive = true,
                     onClick = {
                         confirm = false
                         val item = current
@@ -931,17 +924,10 @@ internal fun CaptureViewer(
                             }
                         }
                     },
-                ) {
-                    Text(
-                        stringResource(R.string.viewer_delete_confirm),
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
+                )
             },
             dismissButton = {
-                TextButton(onClick = { confirm = false }) {
-                    Text(stringResource(R.string.viewer_cancel))
-                }
+                DialogActionButton(stringResource(R.string.viewer_cancel), onClick = { confirm = false })
             },
         )
     }
@@ -1284,7 +1270,9 @@ private fun SettingsScreen(refreshKey: Int, theme: ThemeMode, onTheme: (ThemeMod
             title = { Text(stringResource(if (HelperAccess.method == HelperAccess.Method.Shizuku) R.string.stop_shizuku_title else R.string.stop_own_title)) },
             text = { Text(stringResource(if (HelperAccess.method == HelperAccess.Method.Shizuku) R.string.stop_shizuku_body else R.string.stop_own_body)) },
             confirmButton = {
-                TextButton(
+                DialogActionButton(
+                    label = stringResource(R.string.stop_confirm),
+                    destructive = true,
                     onClick = {
                         stopping = false
                         stopScope.launch {
@@ -1295,10 +1283,10 @@ private fun SettingsScreen(refreshKey: Int, theme: ThemeMode, onTheme: (ThemeMod
                             onChanged()
                         }
                     },
-                ) { Text(stringResource(R.string.stop_confirm), color = MaterialTheme.colorScheme.error) }
+                )
             },
             dismissButton = {
-                TextButton(onClick = { stopping = false }) { Text(stringResource(R.string.viewer_cancel)) }
+                DialogActionButton(stringResource(R.string.viewer_cancel), onClick = { stopping = false })
             },
         )
     }
@@ -1352,34 +1340,13 @@ private fun SettingsScreen(refreshKey: Int, theme: ThemeMode, onTheme: (ThemeMod
                 Column(Modifier.selectableGroup()) {
                     CaptureStore.Mode.entries.forEach { mode ->
                         val selected = storageMode == mode
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 56.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .selectable(
-                                    selected = selected,
-                                    onClick = {
-                                        if (!selected) {
-                                            CaptureStore.setMode(context, mode)
-                                            storageMode = mode
-                                        }
-                                    },
-                                    role = Role.RadioButton,
-                                )
-                                .padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.Top,
+                        SettingsRadioOption(
+                            stringResource(if (mode == CaptureStore.Mode.Gallery) R.string.storage_gallery else R.string.storage_app),
+                            selected,
                         ) {
-                            RadioMark(selected = selected)
-                            Spacer(Modifier.width(12.dp))
-                            Column {
-                                Text(
-                                    when (mode) {
-                                        CaptureStore.Mode.Gallery -> stringResource(R.string.storage_gallery)
-                                        CaptureStore.Mode.App -> stringResource(R.string.storage_app)
-                                    },
-                                    fontWeight = FontWeight.Medium,
-                                )
+                            if (!selected) {
+                                CaptureStore.setMode(context, mode)
+                                storageMode = mode
                             }
                         }
                     }
@@ -1397,27 +1364,9 @@ private fun SettingsScreen(refreshKey: Int, theme: ThemeMode, onTheme: (ThemeMod
                     Text(stringResource(R.string.recording_fps), fontSize = 14.sp)
                     Column(Modifier.selectableGroup()) {
                         Recorder.FPS_CHOICES.forEach { choice ->
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 56.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .selectable(
-                                        selected = fps == choice,
-                                        onClick = {
-                                            Recorder.setFps(context, choice)
-                                            fps = choice
-                                        },
-                                        role = Role.RadioButton,
-                                    )
-                                    .padding(vertical = 8.dp),
-                                verticalAlignment = Alignment.Top,
-                            ) {
-                                RadioMark(selected = fps == choice)
-                                Spacer(Modifier.width(12.dp))
-                                Column {
-                                    Text(stringResource(R.string.fps_title, choice), fontWeight = FontWeight.Medium)
-                                }
+                            SettingsRadioOption(stringResource(R.string.fps_title, choice), fps == choice) {
+                                Recorder.setFps(context, choice)
+                                fps = choice
                             }
                         }
                     }
@@ -1459,24 +1408,8 @@ private fun SettingsScreen(refreshKey: Int, theme: ThemeMode, onTheme: (ThemeMod
             SettingsSection(stringResource(R.string.settings_appearance)) {
                 Column(Modifier.selectableGroup()) {
                     ThemeMode.entries.forEach { mode ->
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .selectable(
-                                    selected = mode == theme,
-                                    onClick = { if (mode != theme) onTheme(mode) },
-                                    role = Role.RadioButton,
-                                )
-                                .padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioMark(selected = mode == theme)
-                            Spacer(Modifier.width(12.dp))
-                            Column {
-                                Text(stringResource(mode.labelRes), fontWeight = FontWeight.Medium)
-                            }
+                        SettingsRadioOption(stringResource(mode.labelRes), mode == theme) {
+                            if (mode != theme) onTheme(mode)
                         }
                     }
                 }

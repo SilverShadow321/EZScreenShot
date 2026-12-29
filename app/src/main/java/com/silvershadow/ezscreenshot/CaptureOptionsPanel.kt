@@ -8,6 +8,7 @@ import android.widget.SeekBar
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -40,19 +41,18 @@ internal fun CaptureMethodPanel(onChanged: () -> Unit) {
     ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SettingsHeading(stringResource(R.string.capture_method))
+            Column(Modifier.selectableGroup()) {
             HelperAccess.Method.entries.forEach { method ->
                 val title = when (method) {
                     HelperAccess.Method.Standard -> R.string.standard_title
                     HelperAccess.Method.Own -> R.string.method_own
                     HelperAccess.Method.Shizuku -> R.string.method_shizuku
                 }
-                Row(Modifier.fillMaxWidth().selectable(selected = HelperAccess.method == method, role = Role.RadioButton, onClick = {
+                SettingsRadioOption(stringResource(title), HelperAccess.method == method) {
                     if (!HelperAccess.choose(context, method)) Toast.makeText(context, R.string.mode_busy, Toast.LENGTH_LONG).show()
                     onChanged()
-                }), verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(HelperAccess.method == method, onClick = null)
-                    Text(stringResource(title))
                 }
+            }
             }
             DescriptionExpander { Text(stringResource(R.string.capture_method_hint), fontSize = 14.sp, lineHeight = 20.sp) }
         }

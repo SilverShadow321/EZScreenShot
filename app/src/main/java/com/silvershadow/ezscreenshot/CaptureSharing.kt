@@ -6,6 +6,8 @@ import android.net.Uri
 
 /** Small, allocation-only policy shared by single and multiple explicit share requests. */
 internal object CaptureSharing {
+    const val MAX_ITEMS = 100
+    fun canShare(count: Int) = count in 1..MAX_ITEMS
     fun mimeType(video: List<Boolean>): String {
         require(video.isNotEmpty())
         return when {
@@ -17,7 +19,7 @@ internal object CaptureSharing {
 
     fun intent(selection: List<Uri>): Intent {
         val uris = selection.distinct()
-        require(uris.isNotEmpty() && uris.all { it.scheme == "content" })
+        require(canShare(uris.size) && uris.all { it.scheme == "content" })
         val clips = ClipData.newRawUri("EZ ScreenShot", uris.first())
         uris.drop(1).forEach { clips.addItem(ClipData.Item(it)) }
         return Intent(if (uris.size == 1) Intent.ACTION_SEND else Intent.ACTION_SEND_MULTIPLE).apply {

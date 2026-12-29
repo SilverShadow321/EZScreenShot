@@ -17,7 +17,7 @@ interface IRecorderService {
     String status() = 4;
 
     // Before start(): prepare capture with the supplied app-owned overlay layer excluded.
-    // False means this capture API cannot exclude it; caller must hide it before start().
+    // False means this API cannot exclude it; caller keeps Stop visible and warns the user.
     boolean excludeOverlay(in @nullable SurfaceControl overlay) = 5;
 
     // Stops sampling immediately. Acknowledges that no subsequent screen image can be encoded,

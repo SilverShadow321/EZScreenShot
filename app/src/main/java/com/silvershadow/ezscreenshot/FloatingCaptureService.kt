@@ -39,6 +39,7 @@ class FloatingCaptureService : LocalizedService() {
     private var compact = false
     private var stopSurface: RecordingStopView? = null
     private var recordingHidden = false
+    private var exclusionWarningShown = false
     private val screenEvents = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             screenOn = intent.action != Intent.ACTION_SCREEN_OFF
@@ -193,8 +194,9 @@ class FloatingCaptureService : LocalizedService() {
         }
         if (compact && stopSurface == null) {
             recordingHidden = false
+            exclusionWarningShown = false
             stopSurface = RecordingStopView(this) {
-                if (compact && Recorder.state != Recorder.State.Idle) hideUnprotectedRecordingControl()
+                if (compact && !recordingHidden && Recorder.state != Recorder.State.Idle) warnRecordingExclusion()
             }.apply {
                 layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
                 setOnClickListener { Recorder.stop(this@FloatingCaptureService) }
@@ -214,13 +216,12 @@ class FloatingCaptureService : LocalizedService() {
     }
     private fun updateVisibility() {
         if (attached) root.visibility = if (screenOn && !getSystemService(KeyguardManager::class.java).isKeyguardLocked &&
-            !recordingHidden && captureHidden == 0 && !SnapClient.floatingPending && !SnapClient.capturing) View.VISIBLE else View.INVISIBLE
+            RecordingOverlayPolicy.mayShowControl(stopRequested = recordingHidden) && captureHidden == 0 && !SnapClient.floatingPending && !SnapClient.capturing) View.VISIBLE else View.INVISIBLE
     }
-    private fun hideUnprotectedRecordingControl() {
-        if (!recordingHidden) {
-            recordingHidden = true
-            updateVisibility()
-            Diagnostics.log(this, "record overlay hidden: layer exclusion unavailable or surface replaced")
+    private fun warnRecordingExclusion() {
+        if (!exclusionWarningShown && !recordingHidden) {
+            exclusionWarningShown = true
+            Toast.makeText(this, R.string.recording_overlay_warning, Toast.LENGTH_LONG).show()
         }
     }
     private fun renderState() {
@@ -302,9 +303,9 @@ class FloatingCaptureService : LocalizedService() {
             live?.let { current ->
                 if (surface != null && confirmed && current.stopSurface?.confirmExclusion(surface) == true) {
                     Diagnostics.log(current, "record overlay layer excluded")
-                } else current.hideUnprotectedRecordingControl()
+                } else current.warnRecordingExclusion()
             }
-            // Also settle a fail-closed hide before the helper can encode its first frame.
+            // Settle the separate layer before encoding; never hide Stop because exclusion failed.
             delay(180)
         }
         suspend fun hideForCapture() {

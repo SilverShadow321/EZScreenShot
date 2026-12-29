@@ -151,7 +151,7 @@ class RecordService : LocalizedService() {
                     withContext(Dispatchers.IO) { service.excludeOverlay(overlay) }
                 } catch (e: Exception) {
                     Diagnostics.log(this, "record exclusion unsupported: ${e.javaClass.simpleName}")
-                    false // Older/OEM helpers must hide the overlay, never silently capture it.
+                    false // Keep Stop usable and warn that this device may include it in the video.
                 }
                 FloatingCaptureService.confirmRecordingExclusion(overlay, excluded)
                 if (stopRequest == null) {

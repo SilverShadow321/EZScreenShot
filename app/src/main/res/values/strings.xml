@@ -1,4 +1,8 @@
 <resources>
+    <string name="gallery_select_all">Select all</string>
+    <string name="gallery_unselect_all">Unselect all</string>
+    <string name="gallery_share_limit">Sharing is limited to 100 items at a time. Delete and Export can still process the whole selection.</string>
+    <string name="gallery_action_failed">Some actions could not be completed. Review the gallery before trying again.</string>
     <string name="gallery_delete_failed">Could not delete the selected files. Existing files are unchanged.</string>
     <string name="about_android12_note">Standard screenshots work on Android 12+ after Android screen-capture consent. Protected content stays hidden in Standard mode.\n\nAdvanced protected capture, Auto Capture and recording require Android 14+, the built-in helper or Shizuku, and compatible firmware. An Android version alone does not guarantee support. DRM video is not supported.</string>
     <string name="about_compatibility">Compatibility</string>
@@ -82,7 +86,7 @@
     <string name="back">Back</string>
     <string name="cancel">Cancel</string>
     <string name="capture_busy">Another screenshot is already in progress.</string>
-    <string name="capture_content_description">Protected capture, %1$s</string>
+    <string name="capture_content_description">Image or video, %1$s</string>
     <string name="capture_failed_title">Last capture failed</string>
     <string name="capture_locked">Unlock the phone and turn the screen on before taking a screenshot.</string>
     <string name="capture_method">Capture Mode</string>
@@ -94,9 +98,9 @@
     <string name="channel_watcher">Auto Capture</string>
     <string name="compat_body">Advanced protected capture and recording require Android 14+ and compatible firmware. Standard screenshots remain available without debugging.</string>
     <string name="compat_title">Protected capture is not available</string>
-    <string name="delete_selected_body">This removes the selected captures. It cannot be undone.</string>
-    <string name="delete_selected_title">Delete %1$d captures?</string>
-    <string name="deleted_captures">Deleted %1$d captures</string>
+    <string name="delete_selected_body">This removes the selected images and videos. It cannot be undone.</string>
+    <string name="delete_selected_title">Delete %1$d images and videos?</string>
+    <string name="deleted_captures">Deleted %1$d images and videos</string>
     <string name="description_title">Description</string>
     <string name="done_description">Done</string>
     <string name="error_capture_timeout">The system did not answer the capture request. The screen may be locked or off.</string>
@@ -134,9 +138,9 @@
     <string name="fps_title">%1$d frames a second</string>
     <string name="gallery">Gallery</string>
     <string name="gallery_exported">Exported %1$d copies to phone gallery; private originals kept</string>
-    <string name="gallery_load_failed">Some captures could not be loaded. Existing files are unchanged.</string>
+    <string name="gallery_load_failed">Some images or videos could not be loaded. Existing files are unchanged.</string>
     <string name="gallery_retry">Retry</string>
-    <string name="gallery_selection_limit">Select up to 100 items per action to keep Android sharing responsive.</string>
+    <string name="gallery_selection_limit">For more than 100 items, use Select all. Sharing is limited to 100 items at a time.</string>
     <string name="gallery_thumbnail_failed">Preview unavailable</string>
     <string name="help_auto_capture_optional">Auto Capture does not unlock screenshots system-wide or take pictures on a schedule. If your phone already captures the same screen with its own shortcut while Auto Capture is off, you can leave it off to avoid the background listener.</string>
     <string name="help_close">Got it</string>
@@ -162,7 +166,7 @@
     <string name="method_title">Capture Service</string>
     <string name="mode_busy">Finish the recording or screenshot countdown before switching capture methods.</string>
     <string name="no_captures_body">Take a screenshot using your selected capture mode. It will appear here.</string>
-    <string name="no_captures_title">No captures yet</string>
+    <string name="no_captures_title">No images or videos yet</string>
     <string name="notification_failed_title">Screenshot failed</string>
     <string name="notification_taken_text">Saved to %1$s. Tap to view.</string>
     <string name="notification_taken_title">Screenshot taken</string>
@@ -226,9 +230,11 @@
     <string name="recording_advanced_only">Recording needs Android 14+ and the built-in helper or Shizuku capture method.</string>
     <string name="recording_fps">Frame rate</string>
     <string name="recording_note">Videos have no sound and stop after 2 minutes. Protected streaming video can\'t be recorded.</string>
-    <string name="recording_stop_notification_short">Floating control hidden · Stop here or in Quick Settings</string>
+    <string name="recording_stop_notification_short">Stopping · Saving video</string>
+    <string name="recording_overlay_warning">Stop stays visible. This device cannot confirm video exclusion, so the button may appear in the saved video.</string>
+    <string name="gallery_selection_actions">Selection actions</string>
     <string name="rename_capture">Rename</string>
-    <string name="rename_done">Capture renamed.</string>
+    <string name="rename_done">File renamed.</string>
     <string name="rename_failed">Could not rename. That name may already exist; the original is unchanged.</string>
     <string name="rename_hint">The format stays %1$s. No folders, control characters or duplicate names.</string>
     <string name="save_to_gallery">Export to gallery</string>
@@ -335,11 +341,11 @@
     <string name="viewer_cancel">Cancel</string>
     <string name="viewer_delete_body">This removes the file from %1$s. It cannot be undone.</string>
     <string name="viewer_delete_confirm">Delete</string>
-    <string name="viewer_delete_title">Delete this capture?</string>
+    <string name="viewer_delete_title">Delete this item?</string>
     <string name="viewer_metadata">%1$s · %2$s</string>
     <string name="viewer_page">%1$d of %2$d</string>
     <string name="viewer_share">Share</string>
-    <string name="viewer_title">Capture</string>
+    <string name="viewer_title">Image</string>
     <string name="viewer_title_video">Recording</string>
     <string name="watcher_active_text">Take a screenshot normally — protected screens are captured automatically</string>
     <string name="watcher_active_title">Auto Capture is active</string>
@@ -365,5 +371,5 @@
     <string name="widget_label">EZ ScreenShot Auto Capture</string>
     <string name="widget_turn_off">off</string>
     <string name="widget_turn_on">on</string>
-    <string name="your_captures">Your captures (%1$d)</string>
+    <string name="your_captures">Images and videos (%1$d)</string>
 </resources>

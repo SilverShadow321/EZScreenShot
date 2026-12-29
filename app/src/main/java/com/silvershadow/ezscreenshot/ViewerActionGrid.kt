@@ -20,7 +20,7 @@ internal object ViewerActionPolicy {
 }
 
 @Composable
-internal fun ViewerActionGrid(labels: List<String>, enabled: Boolean, onAction: (Int) -> Unit) {
+internal fun ViewerActionGrid(labels: List<String>, enabled: Boolean, actionEnabled: (Int) -> Boolean = { true }, onAction: (Int) -> Unit) {
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
     val style = MaterialTheme.typography.labelLarge
@@ -53,8 +53,8 @@ internal fun ViewerActionGrid(labels: List<String>, enabled: Boolean, onAction: 
         }
         // Actual measured text, including fallback font metrics, sets a shared minimum height.
         // No fixed dp height derived only from an assumed Latin line height.
-        val actionHeight = with(density) { measured.second.maxOf { it.heightPx }.toDp() + 24.dp }
-            .coerceAtLeast(52.dp)
+        val actionHeight = with(density) { measured.second.maxOf { it.heightPx }.toDp() + 16.dp }
+            .coerceAtLeast(48.dp)
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             measured.second.chunked(measured.first).forEachIndexed { row, actions ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -62,13 +62,13 @@ internal fun ViewerActionGrid(labels: List<String>, enabled: Boolean, onAction: 
                         val index = row * measured.first + column
                         val modifier = Modifier.weight(1f).height(actionHeight)
                         if (index == labels.lastIndex - 1) {
-                            Button(onClick = { onAction(index) }, enabled = enabled, modifier = modifier,
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)) { ViewerActionText(label) }
+                            Button(onClick = { onAction(index) }, enabled = enabled && actionEnabled(index), modifier = modifier,
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) { ViewerActionText(label) }
                         } else {
                             val destructive = index == labels.lastIndex
                             val ink = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
-                            OutlinedButton(onClick = { onAction(index) }, enabled = enabled, modifier = modifier,
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                            OutlinedButton(onClick = { onAction(index) }, enabled = enabled && actionEnabled(index), modifier = modifier,
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = ink),
                                 border = BorderStroke(1.dp, if (destructive) ink else MaterialTheme.colorScheme.outline)) {
                                 ViewerActionText(label)

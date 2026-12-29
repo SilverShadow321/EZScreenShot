@@ -32,9 +32,10 @@ Approve display-over-other-apps permission yourself when prompted.
   control uses a separate SurfaceView layer at the safe top-right. On the
   Android 14-16 capture path, its SurfaceControl is passed to the helper and
   excluded with CaptureArgs.Builder.setExcludeLayers before encoding starts.
-  If this API is unavailable, the helper is older, or the surface is replaced
-  mid-recording, the control is hidden instead: Stop remains in the ongoing
-  notification and Quick Settings. No image masking, black patch or video
+  Stop stays visible throughout recording, including if the helper is older or
+  its surface is replaced. If exclusion cannot be confirmed, a warning explains
+  that the control may appear in the saved video on that device. Notification
+  and Quick Settings Stop remain available. No image masking, black patch or video
   postprocessing is used. Tapping Stop hides it immediately. After the helper
   acknowledges that sampling has stopped, the full toolbar returns at its saved
   position while the video finishes saving. Camera/video are disabled; Settings
@@ -102,7 +103,13 @@ Selected images, videos or mixed selections can be shared through Android's
 share sheet. Only the chosen content URIs receive temporary read grants; media
 is not loaded into an in-memory batch or uploaded automatically. The continuous
 lazy grid uses paged metadata and preserves selection across loaded pages.
-Actions are limited to 100 selected files to keep Android share payloads bounded.
+Sharing is limited to 100 selected files to keep Android share payloads bounded.
+Select all / Unselect all includes the indexed library without loading it into
+memory. Its local SQLite snapshot excludes later arrivals and stale/replaced IDs;
+Delete and Export process bounded batches with cancellation/progress commits.
+The selection count replaces the Gallery title; one compact row holds the
+Select all toggle and an action menu for Share, Delete and Export, leaving the
+grid most of the screen. Long-pressing an image also enters selection mode.
 
 Export creates a
 verified phone-gallery copy and keeps the private original; duplicates and
@@ -135,13 +142,23 @@ Hebrew uses RTL start/end alignment and mirrored navigation.
 Settings explanations are in initially closed Description expanders; controls
 remain visible. Storage/recording descriptions are grouped below their choices.
 Capture Privacy keeps its short switch label outside the expander.
+All five radio groups use the same >=48dp row, 8dp vertical label padding,
+12dp marker-to-label gap and no extra inter-row spacing. Enlarged labels can
+increase row height instead of overlapping or clipping.
 
-## Gallery presentation (0.2.2)
+## Gallery presentation (0.2.3)
 
-The image/video viewer reserves system-bar and display-cutout safe areas for its
-controls. Rename, Export (private captures), Share and Delete use the same
-measured-text button height; the image yields space to the actions. The grid adapts
-to available width and real translated words (four, two or one column). The actual
+The image/video viewer is an in-Activity Gallery route, not a separate full-screen
+Dialog. It uses the actual Activity window constraints and preserves its privacy
+flags, reserving system-bar and display-cutout safe areas for controls. This avoids
+the configuration-height mismatch observed on the owner's OnePlus/API 37.
+Rename, Export (private captures), Share and Delete use the same
+measured-text button height; the image yields space to the actions.
+Buttons use a compact 48dp minimum touch height, growing only when measured text
+needs more room; two-line translated labels retain full words and equal heights.
+Confirmation/rename/export popup actions use matching outlines and at least 8dp
+between their borders, including when the native dialog wraps actions into rows.
+The grid adapts to available width and real translated words (four, two or one column). The actual
 header is measured first, rather than reserving an assumed fixed header height.
 Labels can use two lines, breaking only between
 whole words, with modest font fitting instead of trailing-letter wrapping. Extremely small

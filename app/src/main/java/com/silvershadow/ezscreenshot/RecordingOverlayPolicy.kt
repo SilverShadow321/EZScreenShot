@@ -1,6 +1,6 @@
 package com.silvershadow.ezscreenshot
 
-/** Never draw a new/unconfirmed surface after the recording countdown. */
+/** Exclusion capability must not make the recording Stop control disappear. */
 internal object RecordingOverlayPolicy {
-    fun mayDraw(excluded: Boolean, countingDown: Boolean) = excluded || countingDown
+    fun mayShowControl(stopRequested: Boolean) = !stopRequested
 }

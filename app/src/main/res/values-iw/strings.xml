@@ -1,4 +1,8 @@
 <resources>
+    <string name="gallery_select_all">בחירת הכול</string>
+    <string name="gallery_unselect_all">ביטול בחירת הכול</string>
+    <string name="gallery_share_limit">אפשר לשתף עד 100 פריטים בכל פעם. ניתן למחוק או לייצא את כל הפריטים שנבחרו.</string>
+    <string name="gallery_action_failed">לא כל הפעולות הושלמו. יש לבדוק את הגלריה לפני ניסיון נוסף.</string>
     <string name="gallery_delete_failed">לא ניתן למחוק את הקבצים שנבחרו. הקבצים הקיימים לא שונו.</string>
     <string name="about_android12_note">צילום רגיל פועל ב־Android 12 ומעלה לאחר אישור צילום המסך של Android. תוכן מוגן נשאר מוסתר במצב רגיל.\n\nצילום מוגן מתקדם, צילום אוטומטי והקלטה דורשים Android 14 ומעלה, את השירות המובנה או את Shizuku וקושחה תואמת. גרסת Android לבדה אינה מבטיחה תמיכה. וידאו עם הגנת DRM אינו נתמך.</string>
     <string name="about_compatibility">תאימות</string>
@@ -74,7 +78,7 @@
     <string name="back">חזרה</string>
     <string name="cancel">ביטול</string>
     <string name="capture_busy">צילום מסך אחר כבר מתבצע.</string>
-    <string name="capture_content_description">צילום מוגן, %1$s</string>
+    <string name="capture_content_description">תמונה או סרטון, %1$s</string>
     <string name="capture_failed_title">הצילום האחרון נכשל</string>
     <string name="capture_locked">יש לבטל את נעילת הטלפון ולהדליק את המסך לפני הצילום.</string>
     <string name="capture_method">מצב צילום</string>
@@ -86,9 +90,9 @@
     <string name="channel_watcher">צילום אוטומטי</string>
     <string name="compat_body">צילום והקלטה מתקדמים של מסכים מוגנים דורשים Android 14 ומעלה וקושחה תואמת. צילום רגיל זמין גם ללא ניפוי באגים.</string>
     <string name="compat_title">צילום מוגן אינו זמין</string>
-    <string name="delete_selected_body">הצילומים שנבחרו יימחקו. לא ניתן לבטל פעולה זו.</string>
-    <string name="delete_selected_title">למחוק %1$d צילומים?</string>
-    <string name="deleted_captures">נמחקו %1$d צילומים</string>
+    <string name="delete_selected_body">התמונות והסרטונים שנבחרו יימחקו. לא ניתן לבטל פעולה זו.</string>
+    <string name="delete_selected_title">למחוק %1$d תמונות וסרטונים?</string>
+    <string name="deleted_captures">נמחקו %1$d תמונות וסרטונים</string>
     <string name="description_title">תיאור</string>
     <string name="done_description">בוצע</string>
     <string name="error_capture_timeout">המערכת לא הגיבה לבקשת הצילום. ייתכן שהמסך נעול או כבוי.</string>
@@ -126,9 +130,9 @@
     <string name="fps_title">%1$d תמונות בשנייה</string>
     <string name="gallery">גלריה</string>
     <string name="gallery_exported">יוצאו %1$d עותקים לגלריית הטלפון; המקורות הפרטיים נשמרו</string>
-    <string name="gallery_load_failed">לא ניתן לטעון חלק מהצילומים. הקבצים הקיימים לא שונו.</string>
+    <string name="gallery_load_failed">לא ניתן לטעון חלק מהתמונות או הסרטונים. הקבצים הקיימים לא שונו.</string>
     <string name="gallery_retry">ניסיון חוזר</string>
-    <string name="gallery_selection_limit">אפשר לבחור עד 100 פריטים בכל פעולה כדי לשמור על תגובתיות השיתוף ב־Android.</string>
+    <string name="gallery_selection_limit">לבחירה של יותר מ־100 פריטים יש להשתמש בבחירת הכול. השיתוף מוגבל ל־100 פריטים.</string>
     <string name="gallery_thumbnail_failed">התצוגה המקדימה אינה זמינה</string>
     <string name="help_auto_capture_optional">צילום אוטומטי אינו מסיר את הגנת צילומי המסך בכל המערכת ואינו מצלם לפי לוח זמנים. אם הטלפון כבר מצלם את אותו מסך כשהאפשרות כבויה, אפשר להשאיר אותה כבויה כדי להימנע מהאזנה ברקע.</string>
     <string name="help_close">הבנתי</string>
@@ -151,7 +155,7 @@
     <string name="method_title">שירות צילום</string>
     <string name="mode_busy">יש לסיים את ההקלטה או את הספירה לאחור לפני החלפת מצב צילום.</string>
     <string name="no_captures_body">יש לצלם מסך במצב הצילום שנבחר. הצילום יופיע כאן.</string>
-    <string name="no_captures_title">אין עדיין צילומים</string>
+    <string name="no_captures_title">אין עדיין תמונות או סרטונים</string>
     <string name="notification_failed_title">צילום המסך נכשל</string>
     <string name="notification_taken_text">נשמר ב־%1$s. יש ללחוץ לצפייה.</string>
     <string name="notification_taken_title">צילום מסך בוצע</string>
@@ -218,9 +222,11 @@
     <string name="recording_advanced_only">הקלטה דורשת Android 14 ומעלה ומצב שירות עזר מובנה או Shizuku.</string>
     <string name="recording_fps">קצב תמונות</string>
     <string name="recording_note">הסרטונים ללא קול ונעצרים אחרי 2 דקות. לא ניתן להקליט וידאו מוגן בשירותי סטרימינג.</string>
-    <string name="recording_stop_notification_short">הבקרה הצפה מוסתרת · עצירה כאן או בהגדרות המהירות</string>
+    <string name="recording_stop_notification_short">ההקלטה נעצרת · הסרטון נשמר</string>
+    <string name="recording_overlay_warning">כפתור העצירה נשאר גלוי. המכשיר אינו מאשר את החרגתו מההקלטה, ולכן הוא עשוי להופיע בסרטון שנשמר.</string>
+    <string name="gallery_selection_actions">פעולות על הפריטים שנבחרו</string>
     <string name="rename_capture">שינוי שם</string>
-    <string name="rename_done">שם הצילום שונה.</string>
+    <string name="rename_done">שם הקובץ שונה.</string>
     <string name="rename_failed">לא ניתן לשנות את השם. ייתכן שהשם כבר קיים; המקור לא שונה.</string>
     <string name="rename_hint">הפורמט נשאר %1$s. ללא תיקיות, תווי בקרה או שמות כפולים.</string>
     <string name="save_to_gallery">ייצוא לגלריה</string>
@@ -326,11 +332,11 @@
     <string name="viewer_cancel">ביטול</string>
     <string name="viewer_delete_body">הקובץ יימחק מ־%1$s. לא ניתן לבטל פעולה זו.</string>
     <string name="viewer_delete_confirm">מחיקה</string>
-    <string name="viewer_delete_title">למחוק צילום זה?</string>
+    <string name="viewer_delete_title">למחוק פריט זה?</string>
     <string name="viewer_metadata">%1$s · %2$s</string>
     <string name="viewer_page">%1$d מתוך %2$d</string>
     <string name="viewer_share">שיתוף</string>
-    <string name="viewer_title">צילום</string>
+    <string name="viewer_title">תמונה</string>
     <string name="viewer_title_video">הקלטה</string>
     <string name="watcher_active_text">מצלמים מסך כרגיל — מסכים מוגנים מצולמים אוטומטית</string>
     <string name="watcher_active_title">הצילום האוטומטי פעיל</string>
@@ -356,5 +362,5 @@
     <string name="widget_label">צילום אוטומטי של EZ ScreenShot</string>
     <string name="widget_turn_off">לכבות</string>
     <string name="widget_turn_on">להפעיל</string>
-    <string name="your_captures">הצילומים שלך (%1$d)</string>
+    <string name="your_captures">תמונות וסרטונים (%1$d)</string>
 </resources>

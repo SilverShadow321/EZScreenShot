@@ -48,20 +48,41 @@ class GalleryPresentationTest {
 
     @Test fun viewerOwnsSafeAreaAndProvidesScrollableActions() {
         val main = File(source, "MainActivity.kt").readText()
-        assertTrue(main.contains("decorFitsSystemWindows = false"))
+        val viewer = main.substringAfter("internal fun CaptureViewer(").substringBefore("private fun ZoomableCapture(")
+        assertFalse(viewer.contains("DialogProperties("))
+        assertFalse(Regex("(?<!Alert)Dialog\\(").containsMatchIn(viewer))
         assertTrue(main.contains("BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding())"))
         assertTrue(main.contains("BoxWithConstraints(Modifier.weight(1f).fillMaxWidth())"))
         assertFalse(main.contains("maxHeight - 80.dp"))
         val actions = File(source, "PrivateCaptureActions.kt").readText()
         assertTrue(actions.contains("modifier.fillMaxWidth().verticalScroll(rememberScrollState())"))
         val grid = File(source, "ViewerActionGrid.kt").readText()
-        assertTrue(grid.contains("coerceAtLeast(52.dp)"))
+        assertTrue(grid.contains("coerceAtLeast(48.dp)"))
+        assertTrue(grid.contains("toDp() + 16.dp"))
         assertTrue(grid.contains("maxOf { it.heightPx }"))
         assertTrue(grid.contains("Modifier.weight(1f).height(actionHeight)"))
         assertTrue(grid.contains("all { it.fits }"))
         val labels = File(source, "ViewerActionText.kt").readText()
         assertTrue(labels.contains("softWrap = false"))
         assertTrue(grid.contains("ActionLabelLayout.wrap(label, textWidth)"))
+        val gallery = File(source, "GalleryScreen.kt").readText()
+        assertTrue(gallery.contains("if (viewing) {"))
+        assertTrue(gallery.contains("BackHandler(enabled = !viewing)"))
+    }
+
+    @Test fun popupActionsUseConsistentAccessibleOutlines() {
+        val button = File(source, "DialogActionButton.kt").readText()
+        assertTrue(button.contains("OutlinedButton("))
+        assertTrue(button.contains("border = BorderStroke(1.dp, outline)"))
+        assertTrue(button.contains("heightIn(min = 48.dp)"))
+        assertTrue(button.contains("Box(Modifier.padding(4.dp))"))
+        assertTrue(button.contains("if (destructive) colors.error"))
+        assertTrue(button.contains("softWrap = false, maxLines = 1"))
+        for (file in listOf("MainActivity.kt", "GalleryScreen.kt", "PrivateCaptureActions.kt")) {
+            val content = File(source, file).readText()
+            assertFalse("Borderless confirm in $file", Regex("confirmButton\\s*=\\s*\\{\\s*TextButton").containsMatchIn(content))
+            assertFalse("Borderless dismiss in $file", Regex("dismissButton\\s*=\\s*\\{\\s*TextButton").containsMatchIn(content))
+        }
     }
 
     @Test fun bothTimerControlsUseTheSameTenSecondLimit() {
@@ -69,5 +90,27 @@ class GalleryPresentationTest {
         val panel = File(source, "CaptureOptionsPanel.kt").readText()
         assertTrue(panel.contains("shot, 0, CaptureOptions.MAX_DELAY"))
         assertTrue(panel.contains("record, 0, CaptureOptions.MAX_DELAY"))
+    }
+
+    @Test fun everyRadioGroupUsesTheSameAccessibleRowSpacing() {
+        val row = File(source, "SettingsRadioOption.kt").readText()
+        assertTrue(row.contains("heightIn(min = 48.dp)"))
+        assertTrue(row.contains("padding(vertical = 8.dp)"))
+        assertTrue(row.contains("Spacer(Modifier.width(12.dp))"))
+        assertTrue(row.contains("verticalAlignment = Alignment.CenterVertically"))
+        for (name in listOf("AppLanguage.kt", "CaptureOptionsPanel.kt", "MainActivity.kt")) {
+            val text = File(source, name).readText()
+            assertTrue("Shared radio row: $name", text.contains("SettingsRadioOption("))
+            assertFalse("No legacy radio rows: $name", text.contains("role = Role.RadioButton"))
+        }
+    }
+
+    @Test fun selectionUsesOneCompactRowAndAnActionMenu() {
+        val gallery = File(source, "GalleryScreen.kt").readText()
+        assertFalse(gallery.contains("selectionLimit"))
+        assertFalse(gallery.contains("ViewerActionGrid("))
+        assertTrue(gallery.contains("DropdownMenu(expanded=selectionMenu"))
+        assertTrue(gallery.contains("heightIn(min=56.dp)"))
+        assertTrue(gallery.contains("if(!selecting) Text(stringResource(R.string.your_captures"))
     }
 }

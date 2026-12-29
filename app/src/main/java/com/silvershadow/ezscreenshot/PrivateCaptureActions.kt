@@ -73,31 +73,32 @@ internal fun CaptureViewerActions(
             }
         },
         confirmButton = {
-            TextButton(enabled = !working && CaptureNames.filename(name, item.isVideo) != null, onClick = {
+            DialogActionButton(label = stringResource(R.string.rename_capture),
+                enabled = !working && CaptureNames.filename(name, item.isVideo) != null, onClick = {
                 working = true
                 scope.launch {
                     val ok = withContext(Dispatchers.IO) { CaptureStore.rename(context, item, name) }
                     working = false
                     if (ok) { rename = false; onChanged(context.getString(R.string.rename_done)) } else failed = true
                 }
-            }) { Text(stringResource(R.string.rename_capture)) }
+            })
         },
-        dismissButton = { TextButton(enabled = !working, onClick = { rename = false }) { Text(stringResource(R.string.viewer_cancel)) } },
+        dismissButton = { DialogActionButton(stringResource(R.string.viewer_cancel), enabled = !working, onClick = { rename = false }) },
     )
     if (export && item != null) AlertDialog(
         onDismissRequest = { if (!working) export = false },
         title = { Text(stringResource(R.string.export_gallery)) },
         text = { Text(stringResource(if (failed) R.string.export_failed else R.string.export_warning)) },
         confirmButton = {
-            TextButton(enabled = !working, onClick = {
+            DialogActionButton(label = stringResource(if (working) R.string.exporting else R.string.export_gallery), enabled = !working, onClick = {
                 working = true
                 scope.launch {
                     val ok = withContext(Dispatchers.IO) { CaptureStore.exportToGallery(context, item) }
                     working = false
                     if (ok) { export = false; onChanged(context.getString(R.string.export_done)) } else failed = true
                 }
-            }) { Text(stringResource(if (working) R.string.exporting else R.string.export_gallery)) }
+            })
         },
-        dismissButton = { TextButton(enabled = !working, onClick = { export = false }) { Text(stringResource(R.string.viewer_cancel)) } },
+        dismissButton = { DialogActionButton(stringResource(R.string.viewer_cancel), enabled = !working, onClick = { export = false }) },
     )
 }

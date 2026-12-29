@@ -10,10 +10,10 @@ import android.view.SurfaceHolder
 import android.view.SurfaceView
 
 /** A separate, explicitly excludable layer; no per-frame app-side drawing or polling. */
-internal class RecordingStopView(context: Context, private val onUnprotectedSurface: () -> Unit) : SurfaceView(context), SurfaceHolder.Callback {
+internal class RecordingStopView(context: Context, private val onSurfaceReplaced: () -> Unit) : SurfaceView(context), SurfaceHolder.Callback {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var ready = false
-    private var excluded = false
+    private var createdOnce = false
 
     init {
         setZOrderOnTop(true)
@@ -31,28 +31,26 @@ internal class RecordingStopView(context: Context, private val onUnprotectedSurf
 
     fun confirmExclusion(expected: SurfaceControl): Boolean {
         if (layer() !== expected) return false
-        excluded = true
         drawControl()
         return true
     }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
         ready = true
-        excluded = false
         drawControl()
-        // A replacement layer must never show pixels in an already-running recording.
-        if (Recorder.state !is Recorder.State.Countdown) post(onUnprotectedSurface)
+        // Keep Stop usable even after replacement; the old exclusion may no longer apply.
+        if (createdOnce && Recorder.state !is Recorder.State.Countdown) post(onSurfaceReplaced)
+        createdOnce = true
     }
 
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) = drawControl()
-    override fun surfaceDestroyed(holder: SurfaceHolder) { ready = false; excluded = false }
+    override fun surfaceDestroyed(holder: SurfaceHolder) { ready = false }
 
     private fun drawControl() {
         if (!ready) return
         val canvas = runCatching { holder.lockCanvas() }.getOrNull() ?: return
         try {
             canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
-            if (RecordingOverlayPolicy.mayDraw(excluded, Recorder.state is Recorder.State.Countdown)) {
                 val alpha = canvas.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), 128)
                 val x = width / 2f
                 val y = height / 2f
@@ -62,7 +60,6 @@ internal class RecordingStopView(context: Context, private val onUnprotectedSurf
                 val half = 6 * resources.displayMetrics.density
                 canvas.drawRect(x - half, y - half, x + half, y + half, paint)
                 canvas.restoreToCount(alpha)
-            }
         } finally { runCatching { holder.unlockCanvasAndPost(canvas) } }
     }
 }

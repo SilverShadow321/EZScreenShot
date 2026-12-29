@@ -29,14 +29,24 @@ class PrivateStorageInstrumentation : Instrumentation() {
     private var videoName: String? = null
     private var galleryScale: String? = null
     private var scaleCount = 1000
+    private var checkSelection = false
     override fun onCreate(arguments: Bundle?) {
         super.onCreate(arguments)
         videoName = arguments?.getString("videoName")
         galleryScale = arguments?.getString("galleryScale")
         scaleCount = arguments?.getString("count")?.toIntOrNull() ?: 1000
+        checkSelection = arguments?.getString("gallerySelection") == "true"
         start()
     }
     override fun onStart() {
+        if(checkSelection) {
+            try {
+                finish(Activity.RESULT_OK, Bundle().apply { putString("stream", GallerySelectionCheck.run(targetContext)) })
+            } catch(e: Throwable) {
+                finish(Activity.RESULT_CANCELED, Bundle().apply {putString("stream", "FAIL: ${e.javaClass.simpleName}: ${e.message}")})
+            }
+            return
+        }
         galleryScale?.let { mode ->
             try {
                 val result = GalleryScaleCheck.run(targetContext, mode, scaleCount, videoName)

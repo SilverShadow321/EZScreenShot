@@ -53,6 +53,7 @@ internal class GalleryIndex(context: Context) : SQLiteOpenHelper(context.applica
     override fun onOpen(db: SQLiteDatabase) {
         super.onOpen(db)
         db.execSQL("CREATE INDEX IF NOT EXISTS capture_name ON captures(source,name)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS gallery_selection(token TEXT NOT NULL,uri TEXT NOT NULL,date INTEGER NOT NULL,PRIMARY KEY(token,uri)) WITHOUT ROWID")
     }
 
     private fun put(db: SQLiteDatabase, item: CaptureStore.Item, source: String, size: Long = 0) {

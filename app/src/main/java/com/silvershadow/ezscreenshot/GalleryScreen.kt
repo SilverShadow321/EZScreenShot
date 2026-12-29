@@ -3,9 +3,12 @@ package com.silvershadow.ezscreenshot
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -15,6 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
@@ -57,7 +63,12 @@ internal fun GalleryScreen(onBack: () -> Unit) {
         }.associateBy { it.uri.toString() } }
     ) }
     var selected by rememberSaveable(stateSaver = selectionSaver) { mutableStateOf<Map<String,CaptureStore.Item>>(emptyMap()) }
+    var selectionToken by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectionRevision by remember { mutableIntStateOf(0) }
+    var allStats by remember { mutableStateOf(GallerySelectionStats()) }
+    var selectedLoaded by remember { mutableStateOf<Set<String>>(emptySet()) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var selectionMenu by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     val failed = indexFailed || captures.loadState.refresh is LoadState.Error || captures.loadState.append is LoadState.Error
     DisposableEffect(index,lifecycle) {
@@ -69,59 +80,153 @@ internal fun GalleryScreen(onBack: () -> Unit) {
     }
     // Refresh selected metadata by URI after rename/deletion without disturbing unrelated choices.
     LaunchedEffect(indexing) {
-        if(!indexing && selected.isNotEmpty()) selected = selected.keys.mapNotNull { key ->
+        if(!indexing && selectionToken == null && selected.isNotEmpty()) selected = selected.keys.mapNotNull { key ->
             index.find(android.net.Uri.parse(key))?.let { key to it }
         }.toMap()
     }
+    val loadedUris = captures.itemSnapshotList.items.map { it.uri.toString() }
+    LaunchedEffect(selectionToken, selectionRevision, indexing, loadedUris) {
+        val token = selectionToken
+        if(token == null) { allStats = GallerySelectionStats(); selectedLoaded = emptySet() }
+        else try {
+            allStats = index.selectionStats(token)
+            selectedLoaded = index.selectionMembers(token, loadedUris)
+        } catch(e: CancellationException) { throw e }
+        catch(_: Exception) {
+            allStats = GallerySelectionStats(); selectedLoaded = emptySet()
+            snackbar.showSnackbar(context.getString(R.string.gallery_load_failed))
+        }
+    }
+    val selectedCount = if(selectionToken == null) selected.size else allStats.count
+    val allChosen = if(selectionToken == null) selectedCount > 0 && selectedCount == captures.itemCount
+        else allStats.includesAll(captures.itemCount)
     fun message(text: String) { scope.launch { snackbar.showSnackbar(text) } }
+    fun clearSelected() {
+        val token = selectionToken
+        selectionToken = null; selected = emptyMap(); selectedLoaded = emptySet(); allStats = GallerySelectionStats()
+        if(token != null) scope.launch {
+            try { index.clearSelection(token) } catch(e: CancellationException) { throw e } catch(_: Exception) { }
+        }
+    }
+    fun toggleAll(checked: Boolean) {
+        if(busy) return
+        if(!checked) { clearSelected(); return }
+        busy = true
+        scope.launch {
+            try {
+                val token = java.util.UUID.randomUUID().toString()
+                val stats = index.selectAllSnapshot(token)
+                selected = emptyMap(); allStats = stats; selectionToken = token; selectionRevision++
+            } catch(e: CancellationException) { throw e }
+            catch(_: Exception) { message(context.getString(R.string.gallery_load_failed)) }
+            finally { busy = false }
+        }
+    }
     fun toggle(item: CaptureStore.Item) {
         val id = item.uri.toString()
+        val token = selectionToken
+        if(token != null) {
+            busy = true
+            scope.launch {
+                try { index.toggleSelection(token, item.uri); selectionRevision++ }
+                catch(e: CancellationException) { throw e }
+                catch(_: Exception) { message(context.getString(R.string.gallery_load_failed)) }
+                finally { busy = false }
+            }
+            return
+        }
         if(id in selected) selected = selected - id
-        else if(selected.size < 100) selected = selected + (id to item)
+        else if(selected.size < CaptureSharing.MAX_ITEMS) selected = selected + (id to item)
         else message(context.getString(R.string.gallery_selection_limit))
     }
     fun runSelected(delete: Boolean) {
+        if(busy) return
         val items = selected.values.toList()
+        val token = selectionToken
         busy = true; confirmDelete = false
         scope.launch {
             try {
-                val count = withContext(Dispatchers.IO) { items.count {
+                val action: (CaptureStore.Item) -> Boolean = {
                     if(delete) CaptureStore.delete(context,it.uri)
                     else !CaptureStore.isGallery(it.uri) && CaptureStore.exportToGallery(context,it)
-                } }
-                selecting = false; selected = emptyMap()
+                }
+                val count = if(token != null) index.processSelection(token, action)
+                    else withContext(Dispatchers.IO) { items.count { currentCoroutineContext().ensureActive(); action(it) } }
+                selecting = false; clearSelected()
                 message(if(count==0) context.getString(if(delete) R.string.gallery_delete_failed else R.string.export_failed)
                     else context.getString(if(delete) R.string.deleted_captures else R.string.gallery_exported,count))
-            } finally { busy = false }
+            } catch(e: CancellationException) { throw e }
+            catch(_: Exception) { message(context.getString(R.string.gallery_action_failed)) }
+            finally { busy = false; selectionRevision++ }
         }
     }
-    BackHandler { if(selecting && !busy) {selecting=false;selected=emptyMap()} else if(!busy) onBack() }
+    fun shareSelected() {
+        if(busy) return
+        val token = selectionToken
+        val items = selected.values.toList()
+        busy = true
+        scope.launch {
+            try {
+                val uris = (if(token == null) items else index.selectionBatch(token, limit = CaptureSharing.MAX_ITEMS + 1)).map { it.uri }
+                if(uris.size>CaptureSharing.MAX_ITEMS) message(context.getString(R.string.gallery_share_limit))
+                else if(uris.isEmpty()) message(context.getString(R.string.share_failed))
+                else if(!shareCaptures(context, uris)) message(context.getString(R.string.share_failed))
+            } catch(e: CancellationException) { throw e }
+            catch(_: Exception) { message(context.getString(R.string.share_failed)) }
+            finally { busy = false }
+        }
+    }
+    val viewing = viewerStart != null && captures.itemCount > 0
+    LaunchedEffect(captures.itemCount) {
+        if(captures.itemCount == 0) viewerStart = null
+    }
+    BackHandler(enabled = !viewing) { if(selecting && !busy) {selecting=false;clearSelected()} else if(!busy) onBack() }
+    if (viewing) {
+        CaptureViewer(captures, viewerStart!!.coerceIn(0, captures.itemCount - 1),
+            onDismiss={viewerStart=null}, onDeleted={viewerStart=null;message(it)})
+    } else {
     Scaffold(snackbarHost={SnackbarHost(snackbar)},topBar={
-        TopAppBar(title={Text(stringResource(R.string.gallery))},navigationIcon={
+        TopAppBar(title={Text(stringResource(if(selecting) R.string.selected_count else R.string.gallery, selectedCount),
+            maxLines=1,overflow=TextOverflow.Ellipsis)},navigationIcon={
             IconButton(onClick=onBack,enabled=!busy) {Icon(Icons.AutoMirrored.Filled.ArrowBack,stringResource(R.string.back))}
         },actions={
-            TextButton(onClick={selecting=!selecting;selected=emptyMap()},enabled=!busy) {
+            TextButton(onClick={if(!busy) {selecting=!selecting;clearSelected()}},enabled=!busy) {
                 Text(stringResource(if(selecting) R.string.cancel else R.string.select))
             }
         })
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            Text(stringResource(R.string.your_captures,captures.itemCount),Modifier.padding(horizontal=16.dp))
+            if(!selecting) Text(stringResource(R.string.your_captures,captures.itemCount),Modifier.padding(horizontal=16.dp))
             if(indexing) LinearProgressIndicator(Modifier.fillMaxWidth())
             if(failed) Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
                 Text(stringResource(R.string.gallery_load_failed),Modifier.weight(1f))
                 TextButton(onClick={index.retry();captures.retry()}) {Text(stringResource(R.string.gallery_retry))}
             }
             if(selecting) {
-                Text(stringResource(R.string.selected_count,selected.size),Modifier.padding(horizontal=16.dp))
-                Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    FilledTonalButton(onClick={if(!shareCaptures(context,selected.values.map {it.uri})) message(context.getString(R.string.share_failed))},
-                        enabled=selected.isNotEmpty()&&!busy,modifier=Modifier.weight(1f)) {Text(stringResource(R.string.action_share))}
-                    OutlinedButton(onClick={confirmDelete=true},enabled=selected.isNotEmpty()&&!busy,modifier=Modifier.weight(1f)) {Text(stringResource(R.string.action_delete))}
+                // One compact row, not a multi-row action panel that shifts the grid half a screen.
+                Row(Modifier.fillMaxWidth().heightIn(min=56.dp).padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Text(stringResource(if(allChosen) R.string.gallery_unselect_all else R.string.gallery_select_all),
+                        Modifier.weight(1f),maxLines=1,overflow=TextOverflow.Ellipsis)
+                    Switch(checked=allChosen,onCheckedChange={toggleAll(it)},enabled=!busy&&captures.itemCount>0,
+                        modifier=Modifier.semantics { contentDescription=context.getString(R.string.gallery_select_all) })
+                    Box {
+                        IconButton(onClick={selectionMenu=true},enabled=!busy) {
+                            Icon(Icons.Default.MoreVert,stringResource(R.string.gallery_selection_actions))
+                        }
+                        DropdownMenu(expanded=selectionMenu,onDismissRequest={selectionMenu=false}) {
+                            DropdownMenuItem(text={Text(stringResource(R.string.action_share))},
+                                enabled=!busy&&CaptureSharing.canShare(selectedCount),
+                                onClick={selectionMenu=false;shareSelected()})
+                            if(selectedCount>CaptureSharing.MAX_ITEMS) Text(stringResource(R.string.gallery_share_limit),Modifier.widthIn(max=280.dp).padding(12.dp))
+                            DropdownMenuItem(text={Text(stringResource(R.string.action_delete))},enabled=selectedCount>0&&!busy,
+                                onClick={selectionMenu=false;confirmDelete=true})
+                            val canExport=if(selectionToken == null) selected.values.any {!CaptureStore.isGallery(it.uri)} else allStats.privateCount>0
+                            DropdownMenuItem(text={Text(stringResource(R.string.save_to_gallery))},enabled=canExport&&!busy,
+                                onClick={selectionMenu=false;runSelected(false)})
+                            if(selectedCount>0&&!canExport) Text(stringResource(R.string.export_already_public),Modifier.widthIn(max=280.dp).padding(12.dp))
+                        }
+                    }
                 }
-                val canExport=selected.values.any {!CaptureStore.isGallery(it.uri)}
-                TextButton(onClick={runSelected(false)},enabled=canExport&&!busy,modifier=Modifier.fillMaxWidth()) {Text(stringResource(R.string.save_to_gallery))}
-                if(selected.isNotEmpty()&&!canExport) Text(stringResource(R.string.export_already_public),Modifier.padding(horizontal=16.dp))
                 if(busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             }
             if(captures.itemCount==0) Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center) {
@@ -136,17 +241,17 @@ internal fun GalleryScreen(onBack: () -> Unit) {
                 items(count=captures.itemCount,key=captures.itemKey { it.uri.toString() },contentType={"capture"}) { position ->
                     val item = captures[position]
                     if(item==null) Box(Modifier.fillMaxWidth().aspectRatio(3f/4f),contentAlignment=Alignment.Center) {CircularProgressIndicator()}
-                    else CaptureCard(item,Modifier.fillMaxWidth(),selecting,item.uri.toString() in selected,
+                    else CaptureCard(item,Modifier.fillMaxWidth(),selecting,if(selectionToken == null) item.uri.toString() in selected else item.uri.toString() in selectedLoaded,
                         onClick={if(!busy) {if(selecting) toggle(item) else viewerStart=position}},
                         onLongClick={if(!busy) {selecting=true;toggle(item)}})
                 }
             }
         }
     }
-    viewerStart?.let { start -> if(captures.itemCount>0) CaptureViewer(captures,start.coerceIn(0,captures.itemCount-1),
-        onDismiss={viewerStart=null},onDeleted={viewerStart=null;message(it)}) else viewerStart=null }
+    }
     if(showHelp) HelpDialog(Build.VERSION.SDK_INT<34&&HelperAccess.method!=HelperAccess.Method.Standard) {showHelp=false}
-    if(confirmDelete) AlertDialog(onDismissRequest={confirmDelete=false},title={Text(stringResource(R.string.delete_selected_title,selected.size))},
-        text={Text(stringResource(R.string.delete_selected_body))},confirmButton={TextButton(onClick={runSelected(true)}) {Text(stringResource(R.string.action_delete))}},
-        dismissButton={TextButton(onClick={confirmDelete=false}) {Text(stringResource(R.string.cancel))}})
+    if(confirmDelete) AlertDialog(onDismissRequest={confirmDelete=false},title={Text(stringResource(R.string.delete_selected_title,selectedCount))},
+        text={Text(stringResource(R.string.delete_selected_body))},
+        confirmButton={DialogActionButton(stringResource(R.string.action_delete),onClick={runSelected(true)},destructive=true)},
+        dismissButton={DialogActionButton(stringResource(R.string.cancel),onClick={confirmDelete=false})})
 }

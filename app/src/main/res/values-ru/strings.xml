@@ -1,4 +1,8 @@
 <resources>
+    <string name="gallery_select_all">Выбрать всё</string>
+    <string name="gallery_unselect_all">Снять всё</string>
+    <string name="gallery_share_limit">За раз можно отправить до 100 файлов. Удаление и экспорт доступны для всего выделения.</string>
+    <string name="gallery_action_failed">Не все действия удалось завершить. Проверьте галерею перед повторной попыткой.</string>
     <string name="gallery_delete_failed">Не удалось удалить выбранные файлы. Существующие файлы не изменены.</string>
     <string name="about_android12_note">Обычные снимки доступны на Android 12+ после системного разрешения на захват экрана. В стандартном режиме защищённое содержимое скрыто.\n\nРасширенная защищённая съёмка, Автозахват и запись требуют Android 14+, встроенного помощника или Shizuku и совместимой прошивки. Версия Android сама по себе не гарантирует поддержку. Видео с DRM не поддерживается.</string>
     <string name="about_compatibility">Совместимость</string>
@@ -74,7 +78,7 @@
     <string name="back">Назад</string>
     <string name="cancel">Отмена</string>
     <string name="capture_busy">Другой снимок уже выполняется.</string>
-    <string name="capture_content_description">Защищённый снимок, %1$s</string>
+    <string name="capture_content_description">Изображение или видео, %1$s</string>
     <string name="capture_failed_title">Последняя съёмка не удалась</string>
     <string name="capture_locked">Разблокируйте телефон и включите экран перед съёмкой.</string>
     <string name="capture_method">Режим захвата</string>
@@ -86,7 +90,7 @@
     <string name="channel_watcher">Автозахват</string>
     <string name="compat_body">Для расширенной защищённой съёмки и записи нужны Android 14+ и совместимая прошивка. Обычные снимки доступны без отладки.</string>
     <string name="compat_title">Защищённая съёмка недоступна</string>
-    <string name="delete_selected_body">Выбранные снимки и записи будут удалены. Это действие необратимо.</string>
+    <string name="delete_selected_body">Выбранные изображения и видео будут удалены. Это действие необратимо.</string>
     <string name="delete_selected_title">Удалить выбранные файлы (%1$d)?</string>
     <string name="deleted_captures">Удалено файлов: %1$d</string>
     <string name="description_title">Описание</string>
@@ -128,7 +132,7 @@
     <string name="gallery_exported">Экспортировано копий в галерею телефона: %1$d; личные оригиналы сохранены</string>
     <string name="gallery_load_failed">Не удалось загрузить часть файлов. Существующие файлы не изменены.</string>
     <string name="gallery_retry">Повторить</string>
-    <string name="gallery_selection_limit">Выберите до 100 файлов за действие, чтобы Android мог обработать отправку без зависания.</string>
+    <string name="gallery_selection_limit">Для выбора более 100 файлов нажмите «Выбрать всё». За раз можно отправить до 100 файлов.</string>
     <string name="gallery_thumbnail_failed">Предпросмотр недоступен</string>
     <string name="help_auto_capture_optional">Автозахват не снимает защиту во всей системе и не делает снимки по расписанию. Если телефон уже снимает этот экран своим сочетанием при выключенном Автозахвате, оставьте его выключенным, чтобы не использовать фоновый слушатель.</string>
     <string name="help_close">Понятно</string>
@@ -151,7 +155,7 @@
     <string name="method_title">Служба захвата</string>
     <string name="mode_busy">Завершите запись или отсчёт снимка перед сменой режима захвата.</string>
     <string name="no_captures_body">Сделайте снимок в выбранном режиме. Он появится здесь.</string>
-    <string name="no_captures_title">Пока нет снимков и записей</string>
+    <string name="no_captures_title">Пока нет изображений и видео</string>
     <string name="notification_failed_title">Ошибка снимка</string>
     <string name="notification_taken_text">Сохранено в %1$s. Нажмите для просмотра.</string>
     <string name="notification_taken_title">Снимок сделан</string>
@@ -219,7 +223,9 @@
     <string name="recording_advanced_only">Для записи нужны Android 14+ и встроенный помощник либо Shizuku.</string>
     <string name="recording_fps">Частота кадров</string>
     <string name="recording_note">Видео записывается без звука и останавливается через 2 минуты. Защищённое потоковое видео записать нельзя.</string>
-    <string name="recording_stop_notification_short">Плавающая кнопка скрыта · остановка здесь или в быстрых настройках</string>
+    <string name="recording_stop_notification_short">Остановка · Сохранение видео</string>
+    <string name="recording_overlay_warning">Кнопка остановки остаётся видимой. Устройство не подтверждает её исключение из записи, поэтому она может попасть в сохранённое видео.</string>
+    <string name="gallery_selection_actions">Действия с выбранными</string>
     <string name="rename_capture">Переименовать</string>
     <string name="rename_done">Файл переименован.</string>
     <string name="rename_failed">Не удалось переименовать. Возможно, такое имя уже есть; исходный файл не изменён.</string>
@@ -327,11 +333,11 @@
     <string name="viewer_cancel">Отмена</string>
     <string name="viewer_delete_body">Файл будет удалён из %1$s. Это действие необратимо.</string>
     <string name="viewer_delete_confirm">Удалить</string>
-    <string name="viewer_delete_title">Удалить этот снимок?</string>
+    <string name="viewer_delete_title">Удалить этот файл?</string>
     <string name="viewer_metadata">%1$s · %2$s</string>
     <string name="viewer_page">%1$d из %2$d</string>
     <string name="viewer_share">Поделиться</string>
-    <string name="viewer_title">Снимок</string>
+    <string name="viewer_title">Изображение</string>
     <string name="viewer_title_video">Запись</string>
     <string name="watcher_active_text">Делайте снимки как обычно — защищённые экраны снимаются автоматически</string>
     <string name="watcher_active_title">Автозахват работает</string>
@@ -357,5 +363,5 @@
     <string name="widget_label">Автозахват EZ ScreenShot</string>
     <string name="widget_turn_off">выключить</string>
     <string name="widget_turn_on">включить</string>
-    <string name="your_captures">Ваши снимки и записи (%1$d)</string>
+    <string name="your_captures">Изображения и видео (%1$d)</string>
 </resources>

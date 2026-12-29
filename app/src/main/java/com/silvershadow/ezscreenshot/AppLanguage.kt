@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.LocaleList
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -72,11 +73,9 @@ internal fun LanguageSection() {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp)) {
             SettingsHeading(stringResource(R.string.language_title))
-            (linkedMapOf("" to stringResource(R.string.language_system)) + AppLanguage.languages).forEach { (code, label) ->
-                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected == code, role = Role.RadioButton,
-                    onClick = { AppLanguage.select(context, code) }), verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(selected == code, onClick = null)
-                    Text(label)
+            Column(Modifier.selectableGroup()) {
+                (linkedMapOf("" to stringResource(R.string.language_system)) + AppLanguage.languages).forEach { (code, label) ->
+                    SettingsRadioOption(label, selected == code) { AppLanguage.select(context, code) }
                 }
             }
         }

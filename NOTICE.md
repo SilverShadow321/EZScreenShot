@@ -24,6 +24,9 @@ and Feedback section, and non-blocking diagnostic log-stop action;
 0.2.0: English/Hebrew/Russian localization and RTL layout, folded Settings
 descriptions, removed diagnostics, indexed/paged lazy Gallery and bounded
 private thumbnail caching;
+0.2.3: in-Activity responsive viewer, compact outlined popup actions, disk-backed
+Select all, compact selection toolbar, consistent radio rows and always-visible
+recording Stop with a warning when video-layer exclusion cannot be confirmed;
 separate release/source packaging, tests and update-feed isolation. See source
 and the audit results for the precise tested behavior and limitations.
 
