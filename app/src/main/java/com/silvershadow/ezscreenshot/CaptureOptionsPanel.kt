@@ -21,6 +21,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.withResumed
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -61,10 +67,13 @@ internal fun CaptureMethodPanel(onChanged: () -> Unit) {
 
 /** A single large Start/Stop toggle on Home. No mode card is duplicated in Settings. */
 @Composable
-internal fun FloatingControls(onChanged: () -> Unit) {
+internal fun FloatingControls(onChanged: () -> Unit, launchRequest: Int = 0) {
     val context = LocalContext.current
     val running = FloatingCaptureService.running
     var launching by rememberSaveable { mutableStateOf(false) }
+    var handledLaunch by rememberSaveable { mutableIntStateOf(0) }
+    var choiceGeneration by remember { mutableIntStateOf(0) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(running, launching) {
         if (running && launching) {
             launching = false
@@ -72,6 +81,8 @@ internal fun FloatingControls(onChanged: () -> Unit) {
         }
     }
     fun toggle(enable: Boolean) {
+        choiceGeneration++
+        AppLaunchMode.remember(context, enable)
         launching = enable
         if (!enable) FloatingCaptureService.stop(context)
         else if (!context.getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled()) {
@@ -86,6 +97,25 @@ internal fun FloatingControls(onChanged: () -> Unit) {
             context.startActivity(HelperAccess.fixIntent(context))
         } else FloatingCaptureService.start(context)
         onChanged()
+    }
+    LaunchedEffect(launchRequest, choiceGeneration) {
+        if (launchRequest != 0 && launchRequest != handledLaunch) {
+            handledLaunch = launchRequest
+            lifecycle.withResumed { }
+            // A previously started daemon can report just after this process is recreated.
+            // Wait for its existing callback, not a timer/polling loop or automatic pairing.
+            if (HelperAccess.method == HelperAccess.Method.Own && SnapClient.status() == SnapClient.Status.NotRunning) {
+                withTimeoutOrNull(2_000) {
+                    callbackFlow {
+                        val changed: () -> Unit = { trySend(Unit) }
+                        HelperAccess.addListener(changed)
+                        trySend(Unit)
+                        awaitClose { HelperAccess.removeListener(changed) }
+                    }.first { HelperAccess.method != HelperAccess.Method.Own || SnapClient.status() != SnapClient.Status.NotRunning }
+                }
+            }
+            lifecycle.withResumed { toggle(true) }
+        }
     }
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
         Row(Modifier.fillMaxWidth().toggleable(running, role = Role.Switch, onValueChange = ::toggle)

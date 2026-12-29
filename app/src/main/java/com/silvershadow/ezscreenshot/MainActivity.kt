@@ -172,13 +172,19 @@ class MainActivity : LocalizedActivity() {
 
     private var refresh by mutableStateOf(0)
     private var theme by mutableStateOf(ThemeMode.MaterialYou)
-    private var settingsRequest by mutableStateOf(0)
+    private var navigationRequest by mutableStateOf(0)
+    private var requestedScreen by mutableStateOf(Screen.Home)
+    private var floatingLaunchRequest by mutableStateOf(0)
     private val accessChanged: () -> Unit = { runOnUiThread { refresh++ } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        settingsRequest = savedInstanceState?.getInt(NAV_REQUEST) ?: 0
+        navigationRequest = savedInstanceState?.getInt(NAV_REQUEST) ?: 0
+        requestedScreen = Screen.entries.firstOrNull { it.name == savedInstanceState?.getString(NAV_TARGET) }
+            ?: if (navigationRequest > 0) Screen.Settings else Screen.Home
+        floatingLaunchRequest = savedInstanceState?.getInt(FLOATING_REQUEST) ?: 0
         applyNavigationRequest(intent)
+        restoreLaunchMode(intent, savedInstanceState == null || savedInstanceState.getString(PROCESS_ID) != AppLaunchMode.processId)
         AppNotifications.migrate(this)
         // The app shows thumbnails of protected captures; keep them out of recents and casting
         // unless the owner explicitly allows screenshots of EZ ScreenShot itself.
@@ -197,13 +203,16 @@ class MainActivity : LocalizedActivity() {
 
         setContent {
             EZScreenShotTheme(theme) {
-                App(refresh, theme, settingsRequest, onTheme = { theme = it; ThemePrefs.set(this, it) }) { refresh++ }
+                App(refresh, theme, navigationRequest, requestedScreen, floatingLaunchRequest, onTheme = { theme = it; ThemePrefs.set(this, it) }) { refresh++ }
             }
         }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        outState.putInt(NAV_REQUEST, settingsRequest)
+        outState.putInt(NAV_REQUEST, navigationRequest)
+        outState.putString(NAV_TARGET, requestedScreen.name)
+        outState.putInt(FLOATING_REQUEST, floatingLaunchRequest)
+        outState.putString(PROCESS_ID, AppLaunchMode.processId)
         super.onSaveInstanceState(outState)
     }
 
@@ -219,16 +228,26 @@ class MainActivity : LocalizedActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         applyNavigationRequest(intent)
+        restoreLaunchMode(intent, newEntry = true)
+    }
+
+    private fun restoreLaunchMode(incoming: Intent?, newEntry: Boolean) {
+        if (AppLaunchMode.shouldRestoreFloating(AppLaunchMode.prefersFloating(this), incoming?.action == Intent.ACTION_MAIN, newEntry)) {
+            requestedScreen = Screen.Home
+            navigationRequest++
+            floatingLaunchRequest++
+        }
     }
 
     private fun applyNavigationRequest(incoming: Intent?) {
         if (incoming == null) return
-        settingsRequest = when (incoming.action) {
-            OPEN_SETTINGS -> kotlin.math.abs(settingsRequest) + 1
-            OPEN_HOME -> -(kotlin.math.abs(settingsRequest) + 1)
+        requestedScreen = when (incoming.action) {
+            OPEN_SETTINGS -> Screen.Settings
+            OPEN_GALLERY -> Screen.Gallery
+            OPEN_HOME -> Screen.Home
             else -> return
         }
-        FloatingCaptureService.stop(this)
+        navigationRequest++
         // Consume this one-shot action. Recreating the Activity must not replay it, while
         // a genuinely new request must still take precedence over a restored screen.
         setIntent(Intent(incoming).setAction(null))
@@ -236,8 +255,12 @@ class MainActivity : LocalizedActivity() {
 
     companion object {
         private const val NAV_REQUEST = "ez.navigation.request"
+        private const val NAV_TARGET = "ez.navigation.target"
+        private const val FLOATING_REQUEST = "ez.floating.request"
+        private const val PROCESS_ID = "ez.process.id"
         const val OPEN_SETTINGS = "com.silvershadow.ezscreenshot.OPEN_SETTINGS"
         const val OPEN_HOME = "com.silvershadow.ezscreenshot.OPEN_HOME"
+        const val OPEN_GALLERY = "com.silvershadow.ezscreenshot.OPEN_GALLERY"
     }
 
     override fun onDestroy() {
@@ -251,23 +274,22 @@ class MainActivity : LocalizedActivity() {
 private enum class Screen { Home, Gallery, Settings }
 
 @Composable
-private fun App(refreshKey: Int, theme: ThemeMode, settingsRequest: Int, onTheme: (ThemeMode) -> Unit, onChanged: () -> Unit) {
+private fun App(refreshKey: Int, theme: ThemeMode, navigationRequest: Int, requestedScreen: Screen, floatingLaunchRequest: Int, onTheme: (ThemeMode) -> Unit, onChanged: () -> Unit) {
     // Saveable: picking Light/Dark recreates the activity, and we want to stay on Settings.
-    var screen by rememberSaveable { mutableStateOf(if (settingsRequest > 0) Screen.Settings else Screen.Home) }
-    var handledRequest by rememberSaveable { mutableIntStateOf(settingsRequest) }
+    var screen by rememberSaveable { mutableStateOf(requestedScreen) }
+    var handledRequest by rememberSaveable { mutableIntStateOf(navigationRequest) }
     val savedScreens = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
-    LaunchedEffect(settingsRequest) {
+    LaunchedEffect(navigationRequest) {
         // Consume each new external request once; configuration changes restore the current screen.
-        if (settingsRequest != handledRequest) {
-            handledRequest = settingsRequest
-            if (settingsRequest > 0) screen = Screen.Settings
-            else if (settingsRequest < 0) screen = Screen.Home
+        if (navigationRequest != handledRequest) {
+            handledRequest = navigationRequest
+            screen = requestedScreen
         }
     }
     Crossfade(targetState = screen, label = "screen") { s ->
         savedScreens.SaveableStateProvider(s.name) {
         when (s) {
-            Screen.Home -> HomeScreen(refreshKey, onChanged, onSettings = { screen = Screen.Settings }, onGallery = { screen = Screen.Gallery })
+            Screen.Home -> HomeScreen(refreshKey, onChanged, floatingLaunchRequest, onSettings = { screen = Screen.Settings }, onGallery = { screen = Screen.Gallery })
             Screen.Gallery -> GalleryScreen(onBack = { screen = Screen.Home })
             Screen.Settings -> SettingsScreen(refreshKey, theme, onTheme, onChanged, onBack = { screen = Screen.Home })
         }
@@ -279,7 +301,7 @@ private fun App(refreshKey: Int, theme: ThemeMode, settingsRequest: Int, onTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeScreen(refreshKey: Int, onChanged: () -> Unit, onSettings: () -> Unit, onGallery: () -> Unit) {
+private fun HomeScreen(refreshKey: Int, onChanged: () -> Unit, floatingLaunchRequest: Int, onSettings: () -> Unit, onGallery: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
@@ -313,7 +335,9 @@ private fun HomeScreen(refreshKey: Int, onChanged: () -> Unit, onSettings: () ->
             snackbarHost = { SnackbarHost(snackbar) },
             topBar = {
                 TopAppBar(
-                    title = { Text(stringResource(R.string.app_name), fontWeight = FontWeight.SemiBold) },
+                    modifier = recordingHeaderModifier(),
+                    title = { Text(stringResource(R.string.app_name), fontWeight = FontWeight.SemiBold,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     actions = {
                         IconButton(onClick = onGallery) {
                             Icon(painterResource(R.drawable.ic_gallery), stringResource(R.string.gallery))
@@ -321,6 +345,7 @@ private fun HomeScreen(refreshKey: Int, onChanged: () -> Unit, onSettings: () ->
                         IconButton(onClick = onSettings) {
                             Icon(Icons.Default.Settings, stringResource(R.string.settings))
                         }
+                        AppCloseButton()
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.background,
@@ -349,7 +374,7 @@ private fun HomeScreen(refreshKey: Int, onChanged: () -> Unit, onSettings: () ->
                     )
                 }
 
-                FloatingControls(onChanged)
+                FloatingControls(onChanged, floatingLaunchRequest)
 
                 if (HelperAccess.method == HelperAccess.Method.Standard) {
                     Text(stringResource(R.string.standard_title), Modifier.padding(top = 16.dp))
@@ -893,7 +918,11 @@ internal fun CaptureViewer(
 
     if(captures.itemCount==0) {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-            IconButton(onClick=onDismiss) { Icon(Icons.AutoMirrored.Filled.ArrowBack,stringResource(R.string.back)) }
+            Row(Modifier.fillMaxWidth().then(recordingHeaderModifier()),verticalAlignment=Alignment.CenterVertically) {
+                IconButton(onClick=onDismiss) { Icon(Icons.AutoMirrored.Filled.ArrowBack,stringResource(R.string.back)) }
+                Spacer(Modifier.weight(1f))
+                AppCloseButton()
+            }
             Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center) {
                 if(refreshing && !indexFailed) CircularProgressIndicator()
                 else Column(horizontalAlignment=Alignment.CenterHorizontally) {
@@ -914,7 +943,7 @@ internal fun CaptureViewer(
             Modifier.fillMaxSize(),
         ) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+                Modifier.fillMaxWidth().then(recordingHeaderModifier()).padding(horizontal = 8.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onDismiss) {
@@ -938,9 +967,13 @@ internal fun CaptureViewer(
                 }
                 Text(
                     stringResource(R.string.viewer_page, pager.currentPage + 1, captures.itemCount),
+                    modifier = if (FloatingCaptureService.running && AppLaunchMode.keepRecordingControl(Recorder.state)) Modifier.widthIn(max = 64.dp) else Modifier,
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
+                AppCloseButton()
             }
 
             if(viewerFailed) Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically) {
@@ -1377,12 +1410,14 @@ private fun SettingsScreen(refreshKey: Int, theme: ThemeMode, onTheme: (ThemeMod
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.settings)) },
+                modifier = recordingHeaderModifier(),
+                title = { Text(stringResource(R.string.settings), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
                     }
                 },
+                actions = { AppCloseButton() },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
                 ),

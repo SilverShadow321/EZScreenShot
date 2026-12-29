@@ -25,7 +25,9 @@ In Settings, configure the capture method, then tap **Start** on the main screen
 Approve display-over-other-apps permission yourself when prompted.
 
 - Drag any icon to reposition the panel. Position is remembered across sessions.
-- Four equally sized controls; default toolbar height is 56 dp (30% less than preview 1).
+- Five equally sized controls: Camera, Video, Gallery, Settings, Close.
+  Default toolbar height is 56 dp (30% less than preview 1). Large sizes are
+  capped to fit the usable width; very narrow windows wrap instead of clipping buttons.
 - Camera: hide the panel, wait for the configured timer (default 1 s),
   take one screenshot, then restore the panel. Cancel via its notification.
 - Video camera: start an advanced recording. A fixed, half-transparent Stop
@@ -43,11 +45,28 @@ Approve display-over-other-apps permission yourself when prompted.
   after file/helper cleanup completes. Opening the app or closing controls does
   not cancel the pending save.
   Standard mode remains screenshot-only. OEM/non-public API support varies.
-- Gear: remove the panel and open the app's main screen. A running advanced recording
-  also has a Stop notification; opening Settings does not discard its video.
+- Gear: open Settings directly, keeping floating mode enabled and any Standard
+  capture consent intact. The full panel hides while this app is visible and
+  returns when you leave; opening the app from its launcher behaves the same way.
+  Only Home Stop or X turns floating mode off (capture-mode changes and system
+  session termination can also end it). A running advanced recording continues,
+  with its compact Stop still visible; opening Settings does not discard its video.
+- Gallery: open saved images/videos directly, between Video and Settings in the
+  floating panel. Like Settings, browsing does not disable floating mode.
 - X: close the floating controls without opening the app. In Standard mode this
   also ends the consented screen-capture session. Dragging X moves the toolbar,
   like the other normal icons. During recording only the compact Stop remains.
+- First launch opens the app. After that, launch mode is remembered without another setting. Floating X closes the
+  panel and its hidden main task; the next normal launcher tap restores floating
+  controls directly. App X (Home, Settings, Gallery or viewer) closes the app and
+  selects normal app startup. Home Start/Stop also records the chosen mode.
+  Gear/Gallery visits do not change that choice. Restoring a toolbar never takes
+  a screenshot or starts video; required Android consent/setup is still shown.
+  Closing app UI during active video keeps only its Stop control until recording
+  ends, then closes controls rather than reopening the full panel. Recording/saving
+  is not discarded. No floating controls start automatically at boot.
+  App headers reserve the physical top-right corner during recording, including
+  Hebrew RTL, so Stop does not cover Close/navigation actions.
 - Opacity defaults to 50%, adjustable from 20–100%; icon size is configurable.
 - Screenshot and recording countdowns are separately adjustable from 0–10 s. Older saved values above 10 seconds are capped at 10.
   A zero-second screenshot still briefly hides the overlay for composition.

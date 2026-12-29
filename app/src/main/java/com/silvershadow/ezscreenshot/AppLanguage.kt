@@ -54,6 +54,10 @@ object AppLanguage {
 
 class EZApplication : Application() {
     override fun attachBaseContext(base: Context) = super.attachBaseContext(AppLanguage.wrap(base))
+    override fun onCreate() {
+        super.onCreate()
+        registerActivityLifecycleCallbacks(AppVisibility)
+    }
 }
 
 abstract class LocalizedActivity : androidx.activity.ComponentActivity() {

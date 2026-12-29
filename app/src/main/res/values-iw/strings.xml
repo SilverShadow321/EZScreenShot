@@ -117,7 +117,8 @@
     <string name="floating_close">סגירת הבקרות הצפות</string>
     <string name="floating_notification">אפשר לגרור את הכפתור הצף או ללחוץ עליו. יש ללחוץ עצירה כדי להסירו.</string>
     <string name="floating_permission_hint">יש לאפשר הצגה מעל אפליקציות אחרות, לחזור לכאן ואז להפעיל את הכפתור.</string>
-    <string name="floating_settings">פתיחת EZ ScreenShot</string>
+    <string name="floating_settings">פתיחת הגדרות</string>
+    <string name="close_app">סגירת האפליקציה</string>
     <string name="floating_start_failed">לא ניתן להציג את הכפתור הצף. יש לבדוק הרשאת הצגה מעל אפליקציות ולנסות שוב.</string>
     <string name="floating_start_short">התחלה</string>
     <string name="floating_stop">עצירת הכפתור הצף</string>

@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -194,13 +195,15 @@ internal fun GalleryScreen(onBack: () -> Unit) {
             onDeleted={viewerStart=null;viewerUri=null;message(it)})
     } else {
     Scaffold(snackbarHost={SnackbarHost(snackbar)},topBar={
-        TopAppBar(title={Text(stringResource(if(selecting) R.string.selected_count else R.string.gallery, selectedCount),
+        TopAppBar(modifier=recordingHeaderModifier(),title={Text(stringResource(if(selecting) R.string.selected_count else R.string.gallery, selectedCount),
             maxLines=1,overflow=TextOverflow.Ellipsis)},navigationIcon={
             IconButton(onClick=::backFromGrid,enabled=!busy) {Icon(Icons.AutoMirrored.Filled.ArrowBack,stringResource(R.string.back))}
         },actions={
-            TextButton(onClick={if(!busy) {selecting=!selecting;clearSelected()}},enabled=!busy) {
-                Text(stringResource(if(selecting) R.string.cancel else R.string.select))
+            IconButton(onClick={if(!busy) {selecting=!selecting;clearSelected()}},enabled=!busy) {
+                Icon(Icons.Default.CheckCircle,stringResource(if(selecting) R.string.cancel else R.string.select),
+                    tint=if(selecting) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
             }
+            AppCloseButton(enabled=!busy)
         })
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {

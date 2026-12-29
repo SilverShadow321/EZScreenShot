@@ -9,7 +9,7 @@ import android.graphics.drawable.GradientDrawable
 import android.os.IBinder
 import android.provider.Settings
 import android.view.*
-import android.widget.LinearLayout
+import android.widget.GridLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.Toast
@@ -27,9 +27,10 @@ class FloatingCaptureService : LocalizedService() {
         override fun performClick(): Boolean = super.performClick()
     }
     private lateinit var manager: WindowManager
-    private lateinit var root: LinearLayout
+    private lateinit var root: GridLayout
     private lateinit var button: OverlayButton
     private lateinit var recordButton: OverlayButton
+    private lateinit var galleryButton: OverlayButton
     private lateinit var settingsButton: OverlayButton
     private lateinit var closeButton: OverlayButton
     private lateinit var layout: WindowManager.LayoutParams
@@ -40,6 +41,10 @@ class FloatingCaptureService : LocalizedService() {
     private var stopSurface: RecordingStopView? = null
     private var recordingHidden = false
     private var exclusionWarningShown = false
+    private var closeAfterRecording = false
+    private var lastConfiguration = Configuration()
+    private var lastWindowWidth = 0
+    private var lastWindowHeight = 0
     private val screenEvents = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             screenOn = intent.action != Intent.ACTION_SCREEN_OFF
@@ -52,8 +57,11 @@ class FloatingCaptureService : LocalizedService() {
 
     override fun onCreate() {
         super.onCreate()
+        lastConfiguration = Configuration(resources.configuration)
         live = this
         manager = getSystemService(WindowManager::class.java)
+        lastWindowWidth = manager.currentWindowMetrics.bounds.width()
+        lastWindowHeight = manager.currentWindowMetrics.bounds.height()
         val notifications = getSystemService(NotificationManager::class.java)
         notifications.createNotificationChannel(AppNotifications.channel(this, CHANNEL, getString(R.string.floating_channel), NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(this, 41, settingsIntent(this), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -63,9 +71,8 @@ class FloatingCaptureService : LocalizedService() {
             .setContentIntent(open).addAction(Notification.Action.Builder(null, getString(R.string.floating_stop), stop).build())
             .setOngoing(true).setVisibility(Notification.VISIBILITY_SECRET).build())
         if (!Settings.canDrawOverlays(this)) { stopSelf(); return }
-        root = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+        root = GridLayout(this).apply {
+            columnCount = FloatingGeometry.BUTTON_COUNT
             setPadding(dp(4), dp(4), dp(4), dp(4))
             elevation = dp(6).toFloat()
             background = GradientDrawable().apply { setColor(Color.rgb(25, 61, 98)); cornerRadius = dp(28).toFloat() }
@@ -73,22 +80,27 @@ class FloatingCaptureService : LocalizedService() {
         fun icon(drawable: Int, description: Int, size: Int) = OverlayButton(this).apply {
             setImageResource(drawable); contentDescription = getString(description)
             setBackgroundColor(Color.TRANSPARENT); scaleType = ImageView.ScaleType.CENTER_INSIDE
-            layoutParams = LinearLayout.LayoutParams(dp(size), dp(size))
+            layoutParams = GridLayout.LayoutParams().apply { width = dp(size); height = dp(size) }
             setPadding(dp(12), dp(12), dp(12), dp(12)); isClickable = true; isFocusable = true
         }
         button = icon(R.drawable.ic_floating_camera, R.string.floating_take, 48)
         recordButton = icon(R.drawable.ic_floating_video, R.string.rec_start, 48)
+        galleryButton = icon(R.drawable.ic_floating_gallery, R.string.gallery, 48)
         settingsButton = icon(R.drawable.ic_floating_settings, R.string.floating_settings, 48)
         closeButton = icon(R.drawable.ic_floating_close, R.string.floating_close, 48)
         root.addView(button)
         root.addView(recordButton)
+        root.addView(galleryButton)
         root.addView(settingsButton)
         root.addView(closeButton)
-        closeButton.setOnClickListener { stop(this@FloatingCaptureService) }
+        closeButton.setOnClickListener { AppLaunchMode.closeFloating(this@FloatingCaptureService) }
         settingsButton.setOnClickListener {
-                SnapClient.cancelSnapLater()
-                startActivity(settingsIntent(this@FloatingCaptureService))
-                stop(this@FloatingCaptureService)
+            SnapClient.cancelSnapLater("floating")
+            startActivity(settingsIntent(this@FloatingCaptureService))
+        }
+        galleryButton.setOnClickListener {
+            SnapClient.cancelSnapLater("floating")
+            startActivity(navigationIntent(this@FloatingCaptureService, MainActivity.OPEN_GALLERY))
         }
         recordButton.setOnClickListener {
             if (Recorder.state != Recorder.State.Idle) return@setOnClickListener
@@ -128,7 +140,8 @@ class FloatingCaptureService : LocalizedService() {
                 else -> false
             }
         }
-        button.setOnTouchListener(drag); recordButton.setOnTouchListener(drag); settingsButton.setOnTouchListener(drag); closeButton.setOnTouchListener(drag)
+        button.setOnTouchListener(drag); recordButton.setOnTouchListener(drag); galleryButton.setOnTouchListener(drag)
+        settingsButton.setOnTouchListener(drag); closeButton.setOnTouchListener(drag)
         try {
             applyAppearance()
             manager.addView(root, layout); attached = true; running = true
@@ -145,7 +158,10 @@ class FloatingCaptureService : LocalizedService() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_STOP || intent == null) stopSelf()
+        if (intent?.action == ACTION_STOP) {
+            AppLaunchMode.remember(this, false)
+            stop(this)
+        } else if (intent == null) stopSelf()
         return START_NOT_STICKY
     }
 
@@ -185,6 +201,7 @@ class FloatingCaptureService : LocalizedService() {
         root.elevation = if (compact) 0f else dp(6).toFloat()
         button.visibility = if (compact) View.GONE else View.VISIBLE
         recordButton.visibility = if (compact) View.GONE else View.VISIBLE
+        galleryButton.visibility = if (compact) View.GONE else View.VISIBLE
         settingsButton.visibility = if (compact) View.GONE else View.VISIBLE
         closeButton.visibility = if (compact) View.GONE else View.VISIBLE
         root.setPadding(if (compact) 0 else dp(4), if (compact) 0 else dp(4), if (compact) 0 else dp(4), if (compact) 0 else dp(4))
@@ -198,7 +215,9 @@ class FloatingCaptureService : LocalizedService() {
             stopSurface = RecordingStopView(this) {
                 if (compact && !recordingHidden && Recorder.state != Recorder.State.Idle) warnRecordingExclusion()
             }.apply {
-                layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+                layoutParams = GridLayout.LayoutParams(GridLayout.spec(0), GridLayout.spec(0)).apply {
+                    width = dp(48); height = dp(48)
+                }
                 setOnClickListener { Recorder.stop(this@FloatingCaptureService) }
                 root.addView(this)
             }
@@ -207,15 +226,21 @@ class FloatingCaptureService : LocalizedService() {
             stopSurface = null
             recordingHidden = false
         }
-        val size = if (compact) FloatingGeometry.STOP_BUTTON else FloatingGeometry.buttonSize(CaptureOptions.scale(this))
-        listOf(button, recordButton, settingsButton, closeButton).forEach { view ->
-            val pixels = dp(size)
-            view.layoutParams = LinearLayout.LayoutParams(pixels, pixels)
+        val metrics = manager.currentWindowMetrics
+        val insets = metrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+        val availablePixels = metrics.bounds.width() - insets.left - insets.right - dp(12)
+        val panel = FloatingGeometry.fitPanel(dp(FloatingGeometry.buttonSize(CaptureOptions.scale(this))), dp(48), availablePixels, dp(4))
+        listOf(button, recordButton, galleryButton, settingsButton, closeButton).forEachIndexed { index, view ->
+            val pixels = if (compact) dp(FloatingGeometry.STOP_BUTTON) else panel.buttonSize
+            view.layoutParams = GridLayout.LayoutParams(GridLayout.spec(index / panel.columns), GridLayout.spec(index % panel.columns)).apply {
+                width = pixels; height = pixels
+            }
         }
         reposition()
     }
     private fun updateVisibility() {
         if (attached) root.visibility = if (screenOn && !getSystemService(KeyguardManager::class.java).isKeyguardLocked &&
+            FloatingVisibilityPolicy.showInApp(AppVisibility.visible, compact) &&
             RecordingOverlayPolicy.mayShowControl(stopRequested = recordingHidden) && captureHidden == 0 && !SnapClient.floatingPending && !SnapClient.capturing) View.VISIBLE else View.INVISIBLE
     }
     private fun warnRecordingExclusion() {
@@ -226,6 +251,10 @@ class FloatingCaptureService : LocalizedService() {
     }
     private fun renderState() {
         if (!attached) return
+        if (closeAfterRecording && (Recorder.captureStopped || Recorder.state == Recorder.State.Idle)) {
+            stop(this)
+            return
+        }
         val recording = Recorder.state != Recorder.State.Idle
         val nextCompact = recording && !Recorder.captureStopped
         val changed = compact != nextCompact
@@ -234,6 +263,8 @@ class FloatingCaptureService : LocalizedService() {
         button.isEnabled = !recording
         settingsButton.isEnabled = true
         settingsButton.alpha = 1f
+        galleryButton.isEnabled = true
+        galleryButton.alpha = 1f
         recordButton.isEnabled = !recording
         recordButton.setImageResource(R.drawable.ic_floating_video)
         recordButton.contentDescription = getString(R.string.rec_start)
@@ -243,7 +274,26 @@ class FloatingCaptureService : LocalizedService() {
         if (changed) applyAppearance()
         updateVisibility()
     }
-    override fun onConfigurationChanged(newConfig: Configuration) { super.onConfigurationChanged(newConfig); if (attached) reposition() }
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        val bounds = manager.currentWindowMetrics.bounds
+        val geometryChanged = newConfig.densityDpi != lastConfiguration.densityDpi ||
+            newConfig.orientation != lastConfiguration.orientation ||
+            bounds.width() != lastWindowWidth || bounds.height() != lastWindowHeight
+        super.onConfigurationChanged(newConfig)
+        lastConfiguration = Configuration(newConfig)
+        lastWindowWidth = bounds.width()
+        lastWindowHeight = bounds.height()
+        if (!attached) return
+        button.contentDescription = getString(R.string.floating_take)
+        settingsButton.contentDescription = getString(R.string.floating_settings)
+        galleryButton.contentDescription = getString(R.string.gallery)
+        closeButton.contentDescription = getString(R.string.floating_close)
+        stopSurface?.contentDescription = getString(R.string.rec_stop)
+        // Text/locale/theme changes must not map the saved normalized position again.
+        // Window insets can differ while our Activity is foreground, causing a visible jump.
+        if (geometryChanged) applyAppearance() else clampAndMove()
+        renderState()
+    }
     override fun onDestroy() {
         SnapClient.cancelSnapLater("floating")
         connectScope.cancel()
@@ -260,8 +310,9 @@ class FloatingCaptureService : LocalizedService() {
         private var live: FloatingCaptureService?
             get() = liveRef?.get()
             set(value) { liveRef = value?.let { java.lang.ref.WeakReference(it) } }
-        private fun settingsIntent(context: Context) = Intent(context, MainActivity::class.java)
-            .setAction(MainActivity.OPEN_HOME)
+        private fun settingsIntent(context: Context) = navigationIntent(context, MainActivity.OPEN_SETTINGS)
+        private fun navigationIntent(context: Context, action: String) = Intent(context, MainActivity::class.java)
+            .setAction(action)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         var running by mutableStateOf(false)
             private set
@@ -274,6 +325,12 @@ class FloatingCaptureService : LocalizedService() {
             if (HelperAccess.method == HelperAccess.Method.Standard) StandardCaptureService.stop(context)
         }
         fun refresh() { live?.applyAppearance() }
+        /** Visibility only: never stop capture consent, recording or the user's enabled mode. */
+        fun appVisibilityChanged() { live?.updateVisibility() }
+        /** App X keeps only active Stop, then closes instead of resurrecting the full toolbar. */
+        fun closeWhenRecordingStops() {
+            live?.let { it.closeAfterRecording = true; it.renderState() }
+        }
         fun recordingControlHidden() = live?.recordingHidden == true
         /** Hide Stop on the tap itself, before any Binder or file work. Main thread only. */
         fun hideStopImmediately() {

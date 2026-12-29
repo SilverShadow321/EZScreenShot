@@ -117,7 +117,8 @@
     <string name="floating_close">Закрыть плавающие кнопки</string>
     <string name="floating_notification">Перетаскивайте или нажимайте плавающую кнопку. Нажмите «Стоп», чтобы убрать её.</string>
     <string name="floating_permission_hint">Разрешите показ поверх других приложений, вернитесь сюда и включите кнопку.</string>
-    <string name="floating_settings">Открыть EZ ScreenShot</string>
+    <string name="floating_settings">Открыть настройки</string>
+    <string name="close_app">Закрыть приложение</string>
     <string name="floating_start_failed">Не удалось показать плавающую кнопку. Проверьте разрешение наложения и повторите попытку.</string>
     <string name="floating_start_short">Старт</string>
     <string name="floating_stop">Убрать плавающую кнопку</string>
