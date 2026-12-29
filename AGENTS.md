@@ -16,8 +16,23 @@
 - Keep .private, artifacts, captures, build logs and credentials out of Git. Own package com.silvershadow.ezscreenshot and own signing identity; never reuse another app's key. Never expose passwords/tokens.
 - Delivery: scripts/Build.ps1 verifies release, unit tests/lint and creates matching source archive/receipt. Audit functional/UI/lifecycle/battery/privacy/licensing results honestly; fix/retest release blockers until grade is at least 9/10. Record actual results below, distinguishing emulator from physical testing.
 - Owner authorizes GitHub and EZ Apps Store publication after the audit threshold. Store must link directly to matching source ZIP beside the APK, not the owner's GitHub. Follow the catalog repository's AGENTS and Publish-App workflow. Report failed uploads/deployments separately; don't claim live publication without checking it.
+- Always pass `--repo SilverShadow321/EZScreenShot` to GitHub CLI release commands. A fork's implicit CLI default can resolve upstream; never rely on it for publication.
 
 ## History
+
+### 2026-12-29 - 0.2.4 publication verified live
+
+Frozen source/tag `09c8f81ebec5b4a3df74bfc72e50329c6d04419e` / `ez-v0.2.4`. Final Build.ps1 passed in 27 seconds: original package/signer, non-debuggable 0.2.4/code 12, 45 JVM tests and zero lint errors (90 warnings, 5 hints). Delivery classes.dex/classes2.dex, AndroidManifest.xml and resources.arsc matched the fully tested incremental-refresh candidate byte-for-byte; embedded VCS metadata matched the frozen commit. All 134 source ZIP entries matched working bytes and selected privacy checks. Installed final APK hash matched delivery. Exact-delivery Russian selection-arrow Back and private-viewer font recreation smoke passed without changing existing media, and the crash buffer had no production entry.
+
+- APK SHA-256: `d1ea52d29822031c115cc4733cf5f5bdca6be450e1d663698bf01e9a9baee9d9`
+- Original source ZIP SHA-256: `f4534679f818120ca87462bb6d24fffde40451da50edb2e706ea4660fe1617dc`
+- Store source ZIP SHA-256: `ff3911eb1d7283552318ed0394dad599b746d35f0b3569422924b422ef5f933a`
+
+Own-repository GitHub release is stable/public with both asset digests matching the receipt. The first CLI release attempt resolved the fork's upstream default and stopped at missing-tag verification, before creating a release or uploading assets; explicit own-repository retry succeeded. The local CLI default was pinned to the own fork, and future release commands must still specify it explicitly. No upstream repository was pushed or modified.
+
+Official Publish-App verified all 18 APKs, pinned signature/index hashes and public files. Catalog commit `88095f17a8a6a19e3ce947e63fb88dcdb4289552` preserves the other 17 app records semantically. Public source retains all 134 original entries byte-for-byte, adding only PUBLIC-SOURCE-NOTICE.md. Source remains a direct ZIP beside the APK, not an owner-repository link. The former current APK is replaced in the catalog; earlier releases remain recoverable from GitHub/history.
+
+Canonical Pages run `52470452834` and custom-site run `52470456446` both succeeded. Downloaded catalog JSON, APK and source ZIP from canonical Pages and ezapp.store: all six live hashes matched local public files. The dedicated emulator was restored to English, normal font and Home, with its 720x1560/280-density setup unchanged and no active app service, then only emulator-5562 was closed. Its one-time 4GB launch did not edit the AVD configuration. All 28 pre-existing demo items remain; only task-created fixtures/copies were removed. No physical device or other emulator was operated. Targeted internal grade remains 9.0/10 with the audit limits above. This is post-publication documentation only: preserve the frozen tag, APK, source ZIP and receipt; do not rebuild for this entry.
 
 ### 2026-12-29 - 0.2.4 navigation/state audit: 9.0/10
 
