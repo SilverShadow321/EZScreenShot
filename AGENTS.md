@@ -19,6 +19,18 @@
 
 ## History
 
+### 2026-12-29 - 0.2.3 publication verified live
+
+Frozen source/tag `db6d8242a0f3d939c49626a16f2127acac3a601f` / `ez-v0.2.3`. Final Build.ps1 passed in 3m15s: original package/signer, non-debuggable 0.2.3/code 11, 41 JVM tests and zero lint errors (89 warnings, 5 hints). DEX files/resources matched the fully UI/recording-tested candidate; the normalized manifest differed only by approved code 10->11. Embedded VCS metadata matched the frozen commit. All 132 source ZIP entries matched working bytes and selected privacy checks. Installed final APK hash matched delivery. Exact-artifact Russian four-action viewer/Language-first/Home cleanup smoke passed, followed by all 445 isolated 10,000-row selection assertions and all 80 PNG/MP4 storage/sharing/delay assertions. No production fatal entry was observed.
+
+- APK SHA-256: `28cba925fa61aa3f664f230175ed431bf05f7c1cf1b847e0ab68b13dfeaed770`
+- Original source ZIP SHA-256: `d4e4a42d4af6fcce1941b952a1ac23f32314deae36be2d8b7a23eb57675e07a6`
+- Store source ZIP SHA-256: `368e7052825422f9d2fe80c8eb8af44e5cd0151d579025787d593ff0c20bfd1e`
+
+GitHub release is published, neither draft nor prerelease; both asset digests match the receipt. Official Publish-App verified 18 APKs, pinned repository signature/index hashes and public files. Catalog commit `ea93309c2aba10c71e19aa061b48472a9f5e247e` preserves the other 17 app records semantically. Public source retains all 132 original entries byte-for-byte, adding only PUBLIC-SOURCE-NOTICE.md; the source link is a direct ZIP beside the APK, not an owner-repository link. The current catalog APK replaces 0.2.2; prior releases remain recoverable from GitHub/history.
+
+Canonical Pages run `52420836910` and custom-site run `52420840385` both succeeded. Downloaded catalog JSON, APK and source ZIP from canonical Pages and ezapp.store: all six live hashes matched local public artifacts. The dedicated emulator was restored to 720x1560, 280 density, normal font, light mode, English and gesture navigation, with no active app service, then only emulator-5562 was closed. The one-time 4GB launch did not edit its AVD configuration. Its new demo recording and pre-existing media remain; only the redundant task-created /data/local/tmp recording copy was removed, with both the app original and local test copy retained. No further physical-device calls or other-emulator operations occurred. Internal targeted audit remains 9.0/10 with the limits above. This is post-publication history only: preserve the frozen tag, APK, source ZIP and receipt; do not rebuild for this entry.
+
 ### 2026-12-29 - 0.2.3 viewer / selection / controls audit: 9.0/10
 
 Reproduced the original clipped viewer on the owner's OnePlus/API 37: the separate full-screen Dialog used an oversized window. The viewer now replaces the Gallery scaffold inside the real Activity window, preserving privacy flags, paging and Back. Compact equal actions retain a 48dp minimum with measured whole-word labels. The physical three-action viewer, Rename/Delete/Share cancellation and popup bounds passed in English/Hebrew/Russian; the owner confirmed the corrected layout. Select all/individual exclusion/Unselect all also passed on its 21 items. Private four-action layouts and later changes were checked on the dedicated emulator. The owner disconnected the phone and explicitly requested emulator-only continuation; no further phone calls or data changes were made.
