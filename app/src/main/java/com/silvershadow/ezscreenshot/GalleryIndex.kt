@@ -35,8 +35,10 @@ internal class GalleryIndex(context: Context) : SQLiteOpenHelper(context.applica
     private val lock = Mutex()
     val indexing = MutableStateFlow(false)
     val failed = MutableStateFlow(false)
+    val revision = MutableStateFlow(0L)
     private val syncJob = ThreadLocal<Job>()
     @Volatile private var refreshRequest: (() -> Unit)? = null
+    @Volatile private var itemRefreshRequest: ((CaptureStore.Item,CaptureStore.Item) -> Unit)? = null
     val pages = Pager(PagingConfig(pageSize = PAGE, initialLoadSize = PAGE * 2,
         prefetchDistance = 12, maxSize = PAGE * 4, enablePlaceholders = true, jumpThreshold = PAGE * 3)) {
         GallerySource().also { source -> sources.add(source); source.registerInvalidatedCallback { sources.remove(source) } }
@@ -79,6 +81,15 @@ internal class GalleryIndex(context: Context) : SQLiteOpenHelper(context.applica
         readableDatabase.rawQuery("SELECT uri,name,date,video,duration FROM captures WHERE uri=?", arrayOf(uri.toString()))
             .use { if (it.moveToFirst()) read(it) else null }
     }
+
+    /** Resolve one stable media ID without loading the library or decoding any media. */
+    suspend fun positionOf(uri: Uri): Int? = withContext(Dispatchers.IO) { lock.withLock {
+        val db = readableDatabase
+        val date = db.rawQuery("SELECT date FROM captures WHERE uri=?", arrayOf(uri.toString()))
+            .use { if(it.moveToFirst()) it.getLong(0) else null } ?: return@withLock null
+        db.rawQuery("SELECT COUNT(*) FROM captures WHERE date>? OR (date=? AND uri<?)",
+            arrayOf(date.toString(),date.toString(),uri.toString())).use { it.moveToFirst();it.getInt(0) }
+    } }
 
     internal inner class GallerySource : PagingSource<Int, CaptureStore.Item>() {
         override val jumpingSupported = true
@@ -147,6 +158,7 @@ internal class GalleryIndex(context: Context) : SQLiteOpenHelper(context.applica
                         }
                         // Invalidate before readers acquire the index lock and see a new row count.
                         invalidatePages()
+                        revision.value++
                     } }
                     failed.value = false
                 } catch(e: CancellationException) { throw e }
@@ -158,16 +170,25 @@ internal class GalleryIndex(context: Context) : SQLiteOpenHelper(context.applica
             }
         }
         val request: () -> Unit = { changed() }
+        val requestItems: (CaptureStore.Item,CaptureStore.Item) -> Unit = { before,after ->
+            for(item in listOf(before,after)) {
+                if(CaptureStore.isGallery(item.uri)) changed(uri=item.uri) else changed(name=item.name)
+            }
+        }
         refreshRequest = request
+        itemRefreshRequest = requestItems
         changed()
         return AutoCloseable {
             if(refreshRequest === request) refreshRequest = null
+            if(itemRefreshRequest === requestItems) itemRefreshRequest = null
             app.contentResolver.unregisterContentObserver(observer); files.stopWatching(); trigger.close(); job.cancel()
         }
     }
 
     // Retry uses the active lifecycle worker, never a job that outlives a backgrounded Gallery.
     fun retry() { refreshRequest?.invoke() }
+    /** User mutations already know their rows/files; do not rescan a large library for them. */
+    fun refreshItem(before: CaptureStore.Item, after: CaptureStore.Item) { itemRefreshRequest?.invoke(before,after) }
 
     private fun collection(video: Boolean) = if(video) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
     private fun projection(video: Boolean) = arrayOf("_id", "_display_name", "date_added", "owner_package_name", "is_pending", "generation_modified") +

@@ -18,10 +18,11 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun CaptureViewerActions(
     item: CaptureStore.Item?,
-    onChanged: (String) -> Unit,
+    onChanged: (CaptureStore.Item, String) -> Unit,
     onShare: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     val isPublic = item?.let { CaptureStore.isGallery(it.uri) } ?: true
     val context = LocalContext.current
@@ -47,7 +48,7 @@ internal fun CaptureViewerActions(
                     StorageBadge(isPublic, Modifier.padding(start = 8.dp))
                 }
             }
-            ViewerActionGrid(labels, enabled = item != null && !working) { index ->
+            ViewerActionGrid(labels, enabled = enabled && item != null && !working) { index ->
                 when (index) {
                     0 -> { failed = false; rename = true }
                     labels.lastIndex -> onDelete()
@@ -77,9 +78,9 @@ internal fun CaptureViewerActions(
                 enabled = !working && CaptureNames.filename(name, item.isVideo) != null, onClick = {
                 working = true
                 scope.launch {
-                    val ok = withContext(Dispatchers.IO) { CaptureStore.rename(context, item, name) }
+                    val renamed = withContext(Dispatchers.IO) { CaptureStore.renameWithResult(context, item, name) }
                     working = false
-                    if (ok) { rename = false; onChanged(context.getString(R.string.rename_done)) } else failed = true
+                    if (renamed != null) { rename = false; onChanged(renamed,context.getString(R.string.rename_done)) } else failed = true
                 }
             })
         },
@@ -95,7 +96,7 @@ internal fun CaptureViewerActions(
                 scope.launch {
                     val ok = withContext(Dispatchers.IO) { CaptureStore.exportToGallery(context, item) }
                     working = false
-                    if (ok) { export = false; onChanged(context.getString(R.string.export_done)) } else failed = true
+                    if (ok) { export = false; onChanged(item,context.getString(R.string.export_done)) } else failed = true
                 }
             })
         },

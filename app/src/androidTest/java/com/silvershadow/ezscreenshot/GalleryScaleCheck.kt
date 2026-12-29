@@ -64,6 +64,8 @@ internal object GalleryScaleCheck {
                 check(loaded.data.filter {it.isVideo && !CaptureStore.isGallery(it.uri)}.all {it.durationMs==null})
             }
             val first=source.load(PagingSource.LoadParams.Refresh(0,48,true)) as PagingSource.LoadResult.Page
+            first.data.forEachIndexed { position,item -> check(index.positionOf(item.uri)==position) {"Stable viewer rank mismatch"} }
+            check(index.positionOf(android.net.Uri.parse("content://${context.packageName}.files/captures/not-present.png"))==null)
             val middle=source.load(PagingSource.LoadParams.Refresh(count/2,96,true)) as PagingSource.LoadResult.Page
             val previous=source.load(PagingSource.LoadParams.Prepend(middle.prevKey!!,48,true)) as PagingSource.LoadResult.Page
             val combined=source.load(PagingSource.LoadParams.Refresh(count/2-48,144,true)) as PagingSource.LoadResult.Page

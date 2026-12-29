@@ -47,6 +47,7 @@ internal fun GalleryScreen(onBack: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     val grid = rememberLazyGridState()
     var viewerStart by rememberSaveable { mutableStateOf<Int?>(null) }
+    var viewerUri by rememberSaveable { mutableStateOf<String?>(null) }
     var showHelp by remember { mutableStateOf(false) }
     var selecting by rememberSaveable { mutableStateOf(false) }
     // Selection stores only explicitly selected snapshots, never all library metadata.
@@ -176,19 +177,26 @@ internal fun GalleryScreen(onBack: () -> Unit) {
             finally { busy = false }
         }
     }
-    val viewing = viewerStart != null && captures.itemCount > 0
-    LaunchedEffect(captures.itemCount) {
-        if(captures.itemCount == 0) viewerStart = null
+    fun backFromGrid() {
+        when(GalleryNavigation.back(selecting,busy)) {
+            GalleryNavigation.Back.Ignore -> Unit
+            GalleryNavigation.Back.CancelSelection -> {selecting=false;clearSelected()}
+            GalleryNavigation.Back.Home -> onBack()
+        }
     }
-    BackHandler(enabled = !viewing) { if(selecting && !busy) {selecting=false;clearSelected()} else if(!busy) onBack() }
+    // Paging starts with zero rows during recreation; that is not a request to close the viewer.
+    val viewing = viewerStart != null
+    BackHandler(enabled = !viewing) { backFromGrid() }
     if (viewing) {
-        CaptureViewer(captures, viewerStart!!.coerceIn(0, captures.itemCount - 1),
-            onDismiss={viewerStart=null}, onDeleted={viewerStart=null;message(it)})
+        CaptureViewer(captures, viewerStart!!, viewerUri, index,
+            onLocationChanged={uri,position -> viewerUri=uri;viewerStart=position},
+            onDismiss={viewerStart=null;viewerUri=null},
+            onDeleted={viewerStart=null;viewerUri=null;message(it)})
     } else {
     Scaffold(snackbarHost={SnackbarHost(snackbar)},topBar={
         TopAppBar(title={Text(stringResource(if(selecting) R.string.selected_count else R.string.gallery, selectedCount),
             maxLines=1,overflow=TextOverflow.Ellipsis)},navigationIcon={
-            IconButton(onClick=onBack,enabled=!busy) {Icon(Icons.AutoMirrored.Filled.ArrowBack,stringResource(R.string.back))}
+            IconButton(onClick=::backFromGrid,enabled=!busy) {Icon(Icons.AutoMirrored.Filled.ArrowBack,stringResource(R.string.back))}
         },actions={
             TextButton(onClick={if(!busy) {selecting=!selecting;clearSelected()}},enabled=!busy) {
                 Text(stringResource(if(selecting) R.string.cancel else R.string.select))
@@ -242,7 +250,7 @@ internal fun GalleryScreen(onBack: () -> Unit) {
                     val item = captures[position]
                     if(item==null) Box(Modifier.fillMaxWidth().aspectRatio(3f/4f),contentAlignment=Alignment.Center) {CircularProgressIndicator()}
                     else CaptureCard(item,Modifier.fillMaxWidth(),selecting,if(selectionToken == null) item.uri.toString() in selected else item.uri.toString() in selectedLoaded,
-                        onClick={if(!busy) {if(selecting) toggle(item) else viewerStart=position}},
+                        onClick={if(!busy) {if(selecting) toggle(item) else {viewerUri=item.uri.toString();viewerStart=position}}},
                         onLongClick={if(!busy) {selecting=true;toggle(item)}})
                 }
             }

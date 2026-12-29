@@ -73,7 +73,8 @@ captures work independently of that switch. It does not unlock screenshots
 system-wide or capture on a schedule.
 
 There are no in-app Capture/Record start buttons. Open **Gallery**
-with the image icon beside Settings; its top-left back arrow returns Home.
+with the image icon beside Settings. Android Back and its top-left arrow both
+cancel selection first; a further Back returns Home.
 All saved images/videos, selection and viewer actions live there. Media
 observers/thumbnails are not created on Home. Settings section headings share
 one 22sp semibold style with accessibility heading semantics; Language is first.
@@ -83,6 +84,10 @@ more room. Shared button heights come from measured translated text, not a fixed
 Latin-font assumption. System-bar safe areas and a bounded scroll fallback keep
 actions reachable in exceptionally short windows. Compact storage labels retain
 pastel backgrounds with dark green (phone gallery) or dark red (app storage) borders.
+The viewer preserves the current media URI and settled page through configuration
+changes and temporary empty paging results. Rename and export-copy keep it open;
+private renames follow the new URI, while export keeps the original selected even
+when the newer public copy shifts its position. Successful Delete returns to the grid.
 Permissions & Setup
 is always expanded, retaining its completion count and permission actions.
 Capture Mode and Capture Delay explain each subject in separate paragraphs.

@@ -47,6 +47,9 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.viewinterop.AndroidView
@@ -140,6 +143,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collect
 
 /** Owner-facing privacy choices for the app's own window. */
 object AppPrivacy {
@@ -813,13 +817,62 @@ internal fun CaptureCard(
 internal fun CaptureViewer(
     captures: androidx.paging.compose.LazyPagingItems<CaptureStore.Item>,
     initialIndex: Int,
+    initialUri: String?,
+    index: GalleryIndex,
+    onLocationChanged: (String, Int) -> Unit,
     onDismiss: () -> Unit,
     onDeleted: (String) -> Unit,
 ) {
     val context = LocalContext.current
     val pager = rememberPagerState(initialPage = initialIndex, pageCount = { captures.itemCount })
+    var anchorUri by rememberSaveable { mutableStateOf(initialUri) }
+    var restoring by remember { mutableStateOf(true) }
+    var minimumRevision by remember { mutableLongStateOf(0L) }
+    var alignedRevision by remember { mutableLongStateOf(-1L) }
+    val entryRevision = remember { index.revision.value }
+    var restoreFailed by remember { mutableStateOf(false) }
+    var changedItem by remember { mutableStateOf<CaptureStore.Item?>(null) }
+    val revision by index.revision.collectAsState()
+    val indexing by index.indexing.collectAsState()
+    val indexFailed by index.failed.collectAsState()
+    val refreshing = captures.loadState.refresh is androidx.paging.LoadState.Loading || indexing
+    val viewerFailed = restoreFailed || indexFailed || captures.loadState.refresh is androidx.paging.LoadState.Error
+    fun retryViewer() { restoreFailed=false;index.retry();captures.retry() }
+    val loadedUris = captures.itemSnapshotList.items.map { it.uri.toString() }
+    // Restore by URI, not a potentially shifted row number. Work runs only on metadata/page events.
+    LaunchedEffect(revision,refreshing,viewerFailed,loadedUris,anchorUri,minimumRevision) {
+        if(refreshing) { restoring=true;return@LaunchedEffect }
+        if(viewerFailed) return@LaunchedEffect
+        if(captures.itemCount==0 || revision<minimumRevision) return@LaunchedEffect
+        if(restoring || alignedRevision!=revision) {
+            restoring=true
+            try {
+            val position = anchorUri?.let { index.positionOf(android.net.Uri.parse(it)) }
+            if(position==null && anchorUri!=null && (changedItem!=null || revision<=entryRevision)) return@LaunchedEffect
+            val target = GalleryNavigation.restorePosition(position,initialIndex,captures.itemCount) ?: return@LaunchedEffect
+            if(pager.currentPage!=target) pager.scrollToPage(target)
+            val item=captures[target]
+            if(item!=null && (position==null || item.uri.toString()==anchorUri)) {
+                anchorUri=item.uri.toString();changedItem=null
+                alignedRevision=revision;restoring=false
+                onLocationChanged(item.uri.toString(),target)
+            }
+            } catch(e: kotlinx.coroutines.CancellationException) { throw e }
+            catch(_: Exception) { restoreFailed=true }
+        }
+    }
+    LaunchedEffect(pager) {
+        snapshotFlow {
+            if(!restoring && !indexing && alignedRevision==revision && !pager.isScrollInProgress &&
+                captures.loadState.refresh is androidx.paging.LoadState.NotLoading &&
+                pager.settledPage in 0 until captures.itemCount)
+                captures.itemSnapshotList.let { captures.peek(pager.settledPage) } else null
+        }.collect { item ->
+            if(item!=null) { anchorUri=item.uri.toString();onLocationChanged(item.uri.toString(),pager.settledPage) }
+        }
+    }
     var confirm by remember { mutableStateOf(false) }
-    val current = if (pager.currentPage < captures.itemCount) captures[pager.currentPage] else null
+    val current = changedItem ?: if (pager.currentPage < captures.itemCount) captures[pager.currentPage] else null
     val viewerScope = rememberCoroutineScope()
     val video = current?.isVideo == true
     val location = stringResource(
@@ -837,6 +890,21 @@ internal fun CaptureViewer(
     val allowOwnScreenshots = AppPrivacy.allowsOwnScreenshots(context)
 
     BackHandler(onBack = onDismiss)
+
+    if(captures.itemCount==0) {
+        Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+            IconButton(onClick=onDismiss) { Icon(Icons.AutoMirrored.Filled.ArrowBack,stringResource(R.string.back)) }
+            Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center) {
+                if(refreshing && !indexFailed) CircularProgressIndicator()
+                else Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                    Text(stringResource(if(viewerFailed)
+                        R.string.gallery_load_failed else R.string.no_captures_title))
+                    TextButton(onClick=::retryViewer) {Text(stringResource(R.string.gallery_retry))}
+                }
+            }
+        }
+        return
+    }
 
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         // Use the Activity's real constraints. Older Compose full-screen Dialog measurement can
@@ -875,6 +943,11 @@ internal fun CaptureViewer(
                 )
             }
 
+            if(viewerFailed) Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically) {
+                Text(stringResource(R.string.gallery_load_failed),Modifier.weight(1f))
+                TextButton(onClick=::retryViewer) {Text(stringResource(R.string.gallery_retry))}
+            }
+
             // Measure the real header first; no assumed 80dp height on OEM fonts/large text.
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val footerLimit = maxHeight
@@ -885,20 +958,30 @@ internal fun CaptureViewer(
                 // Keeps the same capture on screen when a new one is added in front of it.
                 key = { captures.peek(it)?.uri?.toString() ?: it },
             ) { page ->
-                val item = captures[page] ?: return@HorizontalPager
+                val item = (if(page==pager.currentPage) changedItem else null) ?: captures[page] ?: return@HorizontalPager
+                androidx.compose.runtime.key(item.uri) {
                 if (item.isVideo) {
                     // Only the settled page gets a player, so paging away releases it.
                     VideoCapture(item, active = pager.settledPage == page, secure = !allowOwnScreenshots)
                 } else {
                     ZoomableCapture(item)
                 }
+                }
             }
 
             CaptureViewerActions(
-                current, onDeleted,
+                current, onChanged={updated,message ->
+                    val before=current ?: updated
+                    changedItem=updated;anchorUri=updated.uri.toString();restoring=true
+                    minimumRevision=revision+1
+                    onLocationChanged(updated.uri.toString(),pager.currentPage)
+                    index.refreshItem(before,updated)
+                    Toast.makeText(context,message,Toast.LENGTH_SHORT).show()
+                },
                 onShare = { current?.let { shareCapture(context, it.uri) } },
                 onDelete = { confirm = true },
                 modifier = Modifier.heightIn(max = footerLimit),
+                enabled = !restoring,
             )
             }
             }

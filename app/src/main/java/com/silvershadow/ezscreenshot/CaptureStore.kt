@@ -441,6 +441,17 @@ object CaptureStore {
     }
 
     @Synchronized
+    fun renameWithResult(context: Context, item: Item, requested: String): Item? = runCatching {
+        val name = CaptureNames.filename(requested, item.isVideo) ?: return null
+        // Compute the new private URI before moving anything. Public MediaStore IDs remain stable.
+        val uri = if(isGallery(item.uri)) item.uri else {
+            val original = privateFile(context,item.uri) ?: return null
+            FileProvider.getUriForFile(context,context.packageName+AUTHORITY_SUFFIX,File(original.parentFile,name))
+        }
+        if(rename(context,item,requested)) item.copy(uri=uri,name=name) else null
+    }.getOrNull()
+
+    @Synchronized
     fun rename(context: Context, item: Item, requested: String): Boolean = runCatching {
         if (!isGallery(item.uri)) return renamePrivate(context, item, requested)
         val uri = item.uri

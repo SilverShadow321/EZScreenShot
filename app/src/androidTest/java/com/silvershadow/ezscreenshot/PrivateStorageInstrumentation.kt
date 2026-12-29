@@ -98,9 +98,11 @@ class PrivateStorageInstrumentation : Instrumentation() {
             verify(item.isVideo == video, "Wrong private media type")
             val hash = digest(item.uri)
             verify(!CaptureStore.renamePrivate(ctx, item, "../escape"), "Path-like rename accepted")
-            verify(CaptureStore.renamePrivate(ctx, item, stem), "Rename failed")
+            val renamedResult=CaptureStore.renameWithResult(ctx,item,stem)
+            verify(renamedResult!=null,"Rename with viewer result failed")
             val renamed = CaptureStore.list(ctx).first { it.name == stem + if (video) ".mp4" else ".png" }
             privateCreated += renamed.uri
+            verify(renamedResult==renamed,"Private viewer URI/metadata differ from saved file")
             verify(renamed.date == item.date, "Rename changed capture date")
             verify(digest(renamed.uri) == hash, "Rename changed bytes")
             val before = gallery(renamed.name, video)
@@ -121,8 +123,10 @@ class PrivateStorageInstrumentation : Instrumentation() {
             verify(streamUris == arrayListOf(renamed.uri, publicItem.uri), "Share selection changed")
             verifyRecipient(send)
             verify(!CaptureStore.rename(ctx, publicItem, "../escape"), "Unsafe public name accepted")
-            verify(CaptureStore.rename(ctx, publicItem, "$stem public"), "Public rename failed")
+            val publicResult=CaptureStore.renameWithResult(ctx,publicItem,"$stem public")
+            verify(publicResult!=null,"Public rename with viewer result failed")
             val publicRenamed = CaptureStore.list(ctx).first { it.uri == publicItem.uri }
+            verify(publicResult==publicRenamed,"Public viewer URI/metadata differ from saved file")
             verify(publicRenamed.name == "$stem public" + if (video) ".mp4" else ".png", "Public name mismatch")
             verify(publicRenamed.date == publicItem.date, "Public rename changed capture date")
             verify(digest(publicRenamed.uri) == hash, "Public rename changed bytes")
